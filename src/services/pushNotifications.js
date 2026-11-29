@@ -9,6 +9,12 @@ const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 const EXPO_BATCH_MAX = 100; // Expo accepts at most 100 messages per request
 const EXPO_TIMEOUT_MS = 10000;
 
+// A ticket only says Expo accepted the message. Whether Firebase accepted it is in the receipt,
+// which Expo says to read about 15 minutes after sending and keeps for 24 hours.
+const EXPO_RECEIPTS_URL = "https://exp.host/--/api/v2/push/getReceipts";
+const EXPO_RECEIPTS_MAX = 1000; // Expo accepts at most 1000 ids per request
+const RECEIPT_DELAY_MS = 15 * 60 * 1000;
+
 // the Android channel the app creates (services/pushNotifications.ts in the app)
 const ANDROID_CHANNEL_ID = "default";
 
@@ -54,12 +60,106 @@ async function whenNotificationsIdle() {
 }
 
 
+// POSTs JSON to Expo and returns { ok, status, body }. Rejects on a network error or a timeout.
+async function postToExpo(url, payload) {
+
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), EXPO_TIMEOUT_MS);
+
+	try {
+		const response = await fetch(url, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+			body: JSON.stringify(payload),
+			signal: controller.signal,
+		});
+
+		return { ok: response.ok, status: response.status, body: await response.json().catch(() => null) };
+	}
+	finally {
+		clearTimeout(timer);
+	}
+}
+
+
+// the app was uninstalled or the token expired: stop sending to it
+async function removeDeadTokens(tokens) {
+	await User.updateMany(
+		{ pushTokens: { $in: tokens } },
+		{ $pull: { pushTokens: { $in: tokens } } }
+	);
+}
+
+
+/**
+ * Reads the receipts of accepted messages (a Map of ticket id -> push token). Tokens reported as
+ * DeviceNotRegistered are removed; every other error (InvalidCredentials or MismatchSenderId mean
+ * the Firebase setup is wrong) is logged. Never throws.
+ */
+async function checkReceipts(tokensByTicket) {
+
+	const ids = [...tokensByTicket.keys()];
+	const deadTokens = new Set();
+
+	for (let start = 0; start < ids.length; start += EXPO_RECEIPTS_MAX) {
+
+		try {
+
+			const { ok, status, body } = await postToExpo(EXPO_RECEIPTS_URL, { ids: ids.slice(start, start + EXPO_RECEIPTS_MAX) });
+
+			if (!ok) {
+				console.error("Expo receipt request failed:", status);
+				continue;
+			}
+
+			for (const [id, receipt] of Object.entries(body?.data || {})) {
+
+				if (receipt?.status !== "error") continue;
+
+				if (receipt.details?.error === "DeviceNotRegistered" && tokensByTicket.has(id)) {
+					deadTokens.add(tokensByTicket.get(id));
+				}
+				else {
+					console.error("Expo push receipt error:", receipt.details?.error || receipt.message || "unknown");
+				}
+			}
+		}
+		catch (err) {
+			console.error("Expo receipt check failed:", err.message);
+		}
+	}
+
+	try {
+		if (deadTokens.size > 0) await removeDeadTokens([...deadTokens]);
+	}
+	catch (err) {
+		console.error("Failed to remove dead push tokens:", err.message);
+	}
+
+	return { deadTokens: deadTokens.size };
+}
+
+
+// Kept in memory on purpose: a restart loses the pending checks, and a dead token is then
+// found the next time something is sent to it. unref: a waiting check never keeps Node running.
+function scheduleReceiptCheck(tokensByTicket) {
+
+	if (tokensByTicket.size === 0) return;
+
+	setTimeout(() => track(checkReceipts(tokensByTicket)), RECEIPT_DELAY_MS).unref();
+}
+
+
 // Sends messages to Expo in batches of 100 and returns the tokens Expo says are no longer valid.
 // A batch that fails (network, timeout, HTTP error, unreadable answer) is logged and skipped:
 // the other batches are still sent, and nothing here throws.
 async function sendToExpo(messages) {
 
 	const deadTokens = new Set();
+	const tokensByTicket = new Map();
 
 	for (let start = 0; start < messages.length; start += EXPO_BATCH_MAX) {
 
@@ -67,30 +167,10 @@ async function sendToExpo(messages) {
 
 		try {
 
-			const controller = new AbortController();
-			const timer = setTimeout(() => controller.abort(), EXPO_TIMEOUT_MS);
+			const { ok, status, body } = await postToExpo(EXPO_PUSH_URL, batch);
 
-			let response;
-
-			try {
-				response = await fetch(EXPO_PUSH_URL, {
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-						Accept: "application/json",
-					},
-					body: JSON.stringify(batch),
-					signal: controller.signal,
-				});
-			}
-			finally {
-				clearTimeout(timer);
-			}
-
-			const body = await response.json().catch(() => null);
-
-			if (!response.ok) {
-				console.error("Expo push request failed:", response.status);
+			if (!ok) {
+				console.error("Expo push request failed:", status);
 				continue;
 			}
 
@@ -98,6 +178,10 @@ async function sendToExpo(messages) {
 			const tickets = Array.isArray(body?.data) ? body.data : [];
 
 			tickets.forEach((ticket, index) => {
+
+				if (ticket?.status === "ok" && typeof ticket.id === "string" && batch[index]) {
+					tokensByTicket.set(ticket.id, batch[index].to);
+				}
 
 				if (ticket?.status !== "error") return;
 
@@ -114,6 +198,8 @@ async function sendToExpo(messages) {
 			console.error("Expo push batch failed:", err.message);
 		}
 	}
+
+	scheduleReceiptCheck(tokensByTicket);
 
 	return [...deadTokens];
 }
@@ -175,13 +261,7 @@ async function notifyGroupMembers(group, actorId, { title, body, data, roles }) 
 
 		const deadTokens = await sendToExpo(messages);
 
-		// the app was uninstalled or the token expired: stop sending to it
-		if (deadTokens.length > 0) {
-			await User.updateMany(
-				{ pushTokens: { $in: deadTokens } },
-				{ $pull: { pushTokens: { $in: deadTokens } } }
-			);
-		}
+		if (deadTokens.length > 0) await removeDeadTokens(deadTokens);
 
 		return { messages: messages.length, deadTokens: deadTokens.length };
 
@@ -395,13 +475,17 @@ async function runItemNotFound(groupId, itemId, itemName, replacementText) {
                         title: "Item not found",
                         body: `${itemName} was marked as not found.`,
                         roles: ADMIN_ROLES,
-                        data: {
+                        // the group fields are what the app needs to open this group on a tap
+                        data: (member) => ({
                                 type: NOTIFICATION_TYPES.ITEM_NOT_FOUND,
                                 groupId: String(groupId),
+                                groupName: group.name,
+                                myRole: member.role,
+                                memberCount: group.members.length,
                                 itemId: String(itemId),
                                 itemName,
                                 replacementText: replacementText || null,
-                        },
+                        }),
                 });
         }
         catch (err) {
@@ -421,10 +505,14 @@ module.exports = {
 	resetListCompleted,
 	isListComplete,
 	notifyGroupMembers,
+	checkReceipts,
 	isItemsAddedNotificationDue,
 	whenNotificationsIdle,
 	NOTIFICATION_TYPES,
 	ITEMS_ADDED_WINDOW_MS,
 	EXPO_PUSH_URL,
+	EXPO_RECEIPTS_URL,
 	EXPO_BATCH_MAX,
+	EXPO_RECEIPTS_MAX,
+	RECEIPT_DELAY_MS,
 };
