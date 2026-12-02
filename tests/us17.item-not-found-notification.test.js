@@ -172,6 +172,19 @@ describe("US 17 — Item Not Found Notification", () => {
                 });
         });
 
+        test("each recipient gets the group data the app needs to open the group on a tap", async () => {
+                const { creator, member, group } = await setup();
+                const item = await makeItem(group, creator);
+
+                await mark(group, item, member, { status: "notFound" });
+
+                const dataByToken = Object.fromEntries(itemNotFoundMessages().map((m) => [m.to, m.data]));
+                const groupData = { groupId: String(group._id), groupName: "Family groceries", memberCount: 3 };
+
+                expect(dataByToken[tok(1)]).toMatchObject({ ...groupData, myRole: "creator" });
+                expect(dataByToken[tok(2)]).toMatchObject({ ...groupData, myRole: "admin" });
+        });
+
         test("notification type is exported", () => {
                 expect(NOTIFICATION_TYPES.ITEM_NOT_FOUND).toBe("item_not_found");
         });

@@ -1,5 +1,10 @@
 data/raw/
 
+# Firebase service account key: a secret, it belongs in EAS only
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
 # the AI suggestions model is trained offline; the server never needs Python
 ml/.venv/
 ml/__pycache__/
