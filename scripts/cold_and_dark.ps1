@@ -1,8 +1,8 @@
-# Dark and Cold - takes the Qadhely backend from cold and dark to ready for taxi.
+# Cold and Dark - takes the Qadhely backend from cold and dark to ready for taxi.
 # (Windows PowerShell 5.1 or newer.)
 #
-#   "Dark and Cold.cmd"               backend + tunnel + Telegram bot
-#   "Dark and Cold.cmd" -NoTelegram   backend only
+#   cold_and_dark.cmd                 backend + tunnel + Telegram bot
+#   cold_and_dark.cmd -NoTelegram     backend only
 #   "Shutdown.cmd"                    stop what this script started
 #
 # Running it again is safe: whatever still works is kept, the rest is started again. That is also
@@ -196,7 +196,7 @@ function Invoke-Telegram($method, [hashtable]$fields = @{}) {
 
 # ---------------------------------------------------------------- checks
 
-Write-Host "Dark and Cold - Qadhely backend`n" -ForegroundColor Cyan
+Write-Host "Cold and Dark - Qadhely backend`n" -ForegroundColor Cyan
 Write-Step "Checking the setup"
 
 foreach ($tool in "npm.cmd", "curl.exe") {
