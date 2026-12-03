@@ -6,6 +6,7 @@ const { addListItem, updateListItem } = require("../controllers/listItemControll
 const { getListItems, removeListItem } = require("../controllers/listItemRemoveController");
 const { deleteGroup } = require("../controllers/groupDeleteController");
 const { leaveGroup } = require("../controllers/groupLeaveController");
+const { promoteMember } = require("../controllers/groupRoleController");
 const { setItemStatus } = require("../controllers/itemStatusController");
 const { replaceListItem } = require("../controllers/itemReplaceController");
 const { completeList } = require("../controllers/completeListController");
@@ -25,6 +26,8 @@ router.post("/:groupId/invite", protect, generateGroupInvite);
 router.post("/join/:inviteToken", protect, joinGroupByInvite);
 // US 30
 router.get("/:groupId/members", protect, getGroupMembers);
+// US 10 — an admin makes a regular member an admin
+router.post("/:groupId/members/:memberId/promote", protect, promoteMember);
 // US 12 — add an item to the group's shopping list
 router.post("/:groupId/items", protect, addListItem);
 // US 13 — read the list (for the app) and remove an item from it
