@@ -11,6 +11,7 @@ const { setItemStatus } = require("../controllers/itemStatusController");
 const { replaceListItem } = require("../controllers/itemReplaceController");
 const { completeList } = require("../controllers/completeListController");
 const { getGroupSuggestions } = require("../controllers/suggestionsController");
+const { invitePage } = require("../controllers/groupInvitePageController");
 
 
 // US 05 — all group routes need a logged-in user
@@ -23,6 +24,9 @@ router.post("/:groupId/leave", protect, leaveGroup);
 // US 06
 router.post("/:groupId/members", protect, addGroupMember);
 router.post("/:groupId/invite", protect, generateGroupInvite);
+// US 06 — the page the shared link opens, public because the person opening it has no session here.
+// It has to stay above the /:groupId routes: it is two segments, so only a literal "join" matches it.
+router.get("/join/:inviteToken", invitePage);
 router.post("/join/:inviteToken", protect, joinGroupByInvite);
 // US 30
 router.get("/:groupId/members", protect, getGroupMembers);

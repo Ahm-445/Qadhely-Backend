@@ -14,6 +14,7 @@ const groupRoutes = require("../src/routes/groupRoutes");
 const contactRoutes = require("../src/routes/contactRoutes");
 const User = require("../src/models/User");
 const Group = require("../src/models/Group");
+const { JOIN_CODES } = require("../src/controllers/groupController");
 
 
 // small app with only the US 05 routes (index.js starts a server, so we don't import it)
@@ -286,9 +287,81 @@ test("admin can generate a group invite link", async () => {
     .set("Authorization", tokenFor(admin));
 
   expect(res.status).toBe(200);
+  // US 06: with no address configured the link keeps the path only, which still works on this machine
   expect(res.body.inviteLink).toMatch(
     /^\/api\/groups\/join\/[a-f0-9]{48}$/
   );
+});
+
+// US 06 — the address the link starts with, one for dev and one for prod
+const invite = async () => {
+  const [admin] = await makeUsers(1);
+
+  const created = await request(app)
+    .post("/api/groups")
+    .set("Authorization", tokenFor(admin))
+    .send({ name: "Family" });
+
+  return request(app)
+    .post(`/api/groups/${created.body.group.id}/invite`)
+    .set("Authorization", tokenFor(admin));
+};
+
+test("in development the link starts with the dev address", async () => {
+  process.env.INVITE_LINK_DEV = "http://192.168.1.20:3000";
+
+  try {
+    const res = await invite();
+
+    expect(res.body.inviteLink).toMatch(
+      /^http:\/\/192\.168\.1\.20:3000\/api\/groups\/join\/[a-f0-9]{48}$/
+    );
+  } finally {
+    delete process.env.INVITE_LINK_DEV;
+  }
+});
+
+test("in production the link starts with the deployed address", async () => {
+  const was = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  process.env.INVITE_LINK_PROD = "https://qadhely.example.com";
+
+  try {
+    const res = await invite();
+
+    expect(res.body.inviteLink).toMatch(
+      /^https:\/\/qadhely\.example\.com\/api\/groups\/join\/[a-f0-9]{48}$/
+    );
+  } finally {
+    process.env.NODE_ENV = was;
+    delete process.env.INVITE_LINK_PROD;
+  }
+});
+
+test("an address that is not http(s) keeps the path only, instead of a link that opens nowhere", async () => {
+  process.env.INVITE_LINK_DEV = "192.168.1.20:3000";
+
+  try {
+    const res = await invite();
+
+    expect(res.body.inviteLink).toMatch(/^\/api\/groups\/join\/[a-f0-9]{48}$/);
+  } finally {
+    delete process.env.INVITE_LINK_DEV;
+  }
+});
+
+test("a trailing slash on the address does not double up", async () => {
+  process.env.INVITE_LINK_DEV = "http://192.168.1.20:3000/";
+
+  try {
+    const res = await invite();
+
+    expect(res.body.inviteLink).toMatch(
+      /^http:\/\/192\.168\.1\.20:3000\/api\/groups\/join\/[a-f0-9]{48}$/
+    );
+  } finally {
+    delete process.env.INVITE_LINK_DEV;
+  }
 });
 test("registered user can join a group with an invite link", async () => {
   const [admin, invitee] = await makeUsers(2);
@@ -310,10 +383,68 @@ test("registered user can join a group with an invite link", async () => {
 
   expect(joined.status).toBe(200);
   expect(joined.body.message).toBe("Joined group successfully.");
+  // US 06: null when it joined, so the app can tell the two 200 answers apart by the code
+  expect(joined.body.code).toBeNull();
   expect(joined.body.group.memberCount).toBe(2);
 
   const saved = await Group.findById(created.body.group.id);
   expect(saved.roleOf(invitee._id)).toBe("member");
+});
+
+// US 06 — someone who is in the group already clicks the link again
+const inviteTokenFor = async (admin, groupId) => {
+  const invite = await request(app)
+    .post(`/api/groups/${groupId}/invite`)
+    .set("Authorization", tokenFor(admin));
+
+  return invite.body.inviteLink.split("/").pop();
+};
+
+test("joining a second time answers ALREADY_MEMBER, and changes nothing", async () => {
+  const [admin, invitee] = await makeUsers(2);
+
+  const created = await request(app)
+    .post("/api/groups")
+    .set("Authorization", tokenFor(admin))
+    .send({ name: "Family" });
+
+  const token = await inviteTokenFor(admin, created.body.group.id);
+
+  await request(app)
+    .post(`/api/groups/join/${token}`)
+    .set("Authorization", tokenFor(invitee));
+
+  const again = await request(app)
+    .post(`/api/groups/join/${token}`)
+    .set("Authorization", tokenFor(invitee));
+
+  // a 200 with a code, not an error: the person is in the group and the app opens it
+  expect(again.status).toBe(200);
+  expect(again.body.code).toBe(JOIN_CODES.ALREADY_MEMBER);
+  expect(again.body.message).toBe("You are already a member of this group.");
+  expect(again.body.group.memberCount).toBe(2);
+
+  const saved = await Group.findById(created.body.group.id);
+  expect(saved.members).toHaveLength(2);
+});
+
+test("the Group Creator opening their own invite link is already a member", async () => {
+  const [admin] = await makeUsers(1);
+
+  const created = await request(app)
+    .post("/api/groups")
+    .set("Authorization", tokenFor(admin))
+    .send({ name: "Family" });
+
+  const token = await inviteTokenFor(admin, created.body.group.id);
+
+  const res = await request(app)
+    .post(`/api/groups/join/${token}`)
+    .set("Authorization", tokenFor(admin));
+
+  expect(res.status).toBe(200);
+  expect(res.body.code).toBe(JOIN_CODES.ALREADY_MEMBER);
+  expect((await Group.findById(created.body.group.id)).members).toHaveLength(1);
 });
 test("cannot join a group with an invalid invite link", async () => {
   const [invitee] = await makeUsers(1);

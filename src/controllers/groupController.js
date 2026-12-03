@@ -4,6 +4,13 @@ const Group = require("../models/Group");
 const User = require("../models/User");
 const crypto = require("crypto");
 const { ROLES, GROUP_NAME_MAX, MAX_INITIAL_MEMBERS } = Group;
+const { inviteLinkFor } = require("../config/links");
+
+// US 06 — the answers a join can give besides success, so the app branches on a code and not on a
+// message's wording. ALREADY_MEMBER is not an error: the person is in the group, and nothing changed.
+const JOIN_CODES = Object.freeze({
+  ALREADY_MEMBER: "ALREADY_MEMBER",
+});
 
 
 // shape sent to the app
@@ -214,8 +221,10 @@ const generateGroupInvite = async (req, res) => {
       await group.save();
     }
 
+    // US 06: the link carries the server's address, not only the path, because the person it is
+    // sent to is not on this machine
     return res.status(200).json({
-      inviteLink: `/api/groups/join/${group.inviteToken}`,
+      inviteLink: inviteLinkFor(group.inviteToken),
     });
   } catch (err) {
     console.log(err);
@@ -241,8 +250,11 @@ const joinGroupByInvite = async (req, res) => {
     );
 
     if (alreadyMember) {
+      // US 06: a code says which of the two 200 answers this is, so the app never has to match
+      // the wording of a message that a later change could reword
       return res.status(200).json({
         message: "You are already a member of this group.",
+        code: JOIN_CODES.ALREADY_MEMBER,
         group: toGroupResponse(group, userId),
       });
     }
@@ -256,6 +268,8 @@ const joinGroupByInvite = async (req, res) => {
 
     return res.status(200).json({
       message: "Joined group successfully.",
+      // the same shape as the already-member answer: the app reads `code`, and null means it joined
+      code: null,
       group: toGroupResponse(group, userId),
     });
   } catch (err) {
@@ -329,4 +343,4 @@ const getGroupMembers = async (req, res) => {
 };
 
 
-module.exports = { createGroup, getMyGroups, addGroupMember, generateGroupInvite, joinGroupByInvite, getGroupMembers };
+module.exports = { createGroup, getMyGroups, addGroupMember, generateGroupInvite, joinGroupByInvite, getGroupMembers, JOIN_CODES };
