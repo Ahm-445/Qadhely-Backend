@@ -86,12 +86,10 @@ const setItemStatus = async (req, res) => {
 			return res.status(403).json({ error: "You are not a member of this group." });
 		}
 
-		// US 21: only a change TO found can complete the list, not marking a found item found again
-		const wasFound = status === ITEM_STATUSES.FOUND
-			&& Boolean(await ListItem.exists({ _id: itemId, group: group._id, status: ITEM_STATUSES.FOUND }).catch(() => null));
-
-		const wasNotFound = status === ITEM_STATUSES.NOT_FOUND
-                        && Boolean(await ListItem.exists({ _id: itemId, group: group._id, status: ITEM_STATUSES.NOT_FOUND }).catch(() => null));
+		// US 17 and US 21 react to a change of status, not to marking an item the same way again.
+		// Rows saved before US 16 have no status and count as pending.
+		const before = await ListItem.findOne({ _id: itemId, group: group._id }).select("status").lean().catch(() => null);
+		const previousStatus = before?.status ?? ITEM_STATUSES.PENDING;
 
 		// only items whose status a member can still change (US 22 adds a final "replaced" state)
 		const item = await ListItem.findOneAndUpdate(
@@ -115,26 +113,31 @@ const setItemStatus = async (req, res) => {
 			return res.status(404).json({ error: "Item not found on this list." });
 		}
 
-		                // US 21: tell the admins when this completed the list; any other mark reopens it.
-                if (status === ITEM_STATUSES.FOUND) {
-                        if (!wasFound) notifyListCompleted(group._id);
-                }
-                else {
-                        await resetListCompleted(group._id);
+		const isMarked = (value) => value === ITEM_STATUSES.FOUND || value === ITEM_STATUSES.NOT_FOUND;
 
-                        if (status === ITEM_STATUSES.NOT_FOUND && !wasNotFound) {
-                                const itemName = item.customName
-                                        || getCatalogItem(item.catalogItemId)?.name_en
-                                        || "Unknown item";
+		if (status === ITEM_STATUSES.PENDING) {
+			// US 21: undoing a mark reopens the list
+			await resetListCompleted(group._id);
+		}
+		else if (status !== previousStatus) {
 
-                                notifyItemNotFound(
-                                        group._id,
-                                        item._id,
-                                        itemName,
-                                        item.replacementText
-                                );
-                        }
-                }
+			// US 21: found <-> not found changes how the list ended, so a completion already announced is
+			// announced again with the new count of items not found. A first mark never clears the
+			// marker: two members marking the last two items at once must still send one notification.
+			if (isMarked(previousStatus)) await resetListCompleted(group._id);
+
+			// US 17: tell the admins which item the store did not have
+			if (status === ITEM_STATUSES.NOT_FOUND) {
+				const itemName = item.customName
+					|| getCatalogItem(item.catalogItemId)?.name_en
+					|| "Unknown item";
+
+				notifyItemNotFound(group._id, item._id, itemName, item.replacementText);
+			}
+
+			// US 21: when this was the last item to mark, tell the admins the list is completed
+			notifyListCompleted(group._id);
+		}
 
 		return res.status(200).json({
 			message: "Item status updated",

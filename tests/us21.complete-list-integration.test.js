@@ -213,7 +213,7 @@ describe("one shopping trip, start to finish", () => {
 
 describe("NotFound items", () => {
 
-	test("a NotFound item blocks the US 21 notification", async () => {
+	test("a NotFound last item completes the list and asks the admins to resolve it", async () => {
 		const { creator, admin, group } = await setup();
 		const found = await makeItem(group, creator);
 		const missing = await makeItem(group, creator, { catalogItemId: CATALOG_B });
@@ -221,11 +221,12 @@ describe("NotFound items", () => {
 		await mark(group, found, admin, { status: "found" });
 		await mark(group, missing, admin, { status: "notFound" });
 
-		expect(completedMessages()).toHaveLength(0);
-		expect(await marker(group)).toBeNull();
+		expect(completedMessages()).toHaveLength(2);
+		expect(completedMessages()[0].body).toBe("The shopping list is completed. 1 item was not found: replace or remove it.");
+		expect(await marker(group)).not.toBeNull();
 	});
 
-	test("Complete list may archive a list that has NotFound items, and sends no US 21 notification", async () => {
+	test("Complete list may archive a list that has NotFound items, and sends no second US 21 notification", async () => {
 		const { creator, admin, group } = await setup();
 		const found = await makeItem(group, creator);
 		const missing = await makeItem(group, creator, { catalogItemId: CATALOG_B });
@@ -239,7 +240,8 @@ describe("NotFound items", () => {
 		expect(res.status).toBe(200);
 		expect(await itemCount(group)).toBe(0);
 		expect(await tripRows(group)).toHaveLength(2);
-		expect(completedMessages()).toHaveLength(0);
+		// the one round sent when the last item was marked, nothing from Complete list
+		expect(completedMessages()).toHaveLength(2);
 		expect(await marker(group)).toBeNull();
 	});
 
@@ -256,7 +258,7 @@ describe("NotFound items", () => {
 		expect(completedMessages()).toHaveLength(2);
 	});
 
-	test("a NotFound item later marked Found completes the list and notifies once", async () => {
+	test("a NotFound item later marked Found announces the list again, now without items not found", async () => {
 		const { creator, admin, group } = await setup();
 		const found = await makeItem(group, creator);
 		const missing = await makeItem(group, creator, { catalogItemId: CATALOG_B });
@@ -265,7 +267,10 @@ describe("NotFound items", () => {
 		await mark(group, missing, admin, { status: "notFound" });
 		await mark(group, missing, admin, { status: "found" });
 
-		expect(completedMessages()).toHaveLength(2);
+		const bodies = completedMessages().map((m) => m.body);
+		expect(bodies).toHaveLength(4);
+		expect(bodies.slice(0, 2)).toEqual(["The shopping list is completed. 1 item was not found: replace or remove it.", "The shopping list is completed. 1 item was not found: replace or remove it."]);
+		expect(bodies.slice(2)).toEqual(["The shopping list is completed.", "The shopping list is completed."]);
 	});
 
 	test("a replaced item whose replacement is found completes the list; Complete list then archives both", async () => {

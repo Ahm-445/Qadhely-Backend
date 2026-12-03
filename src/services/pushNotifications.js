@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const Group = require("../models/Group");
 const ListItem = require("../models/ListItem");
+const { getCatalogItem } = require("./catalog");
 
 
 // Expo push service. The app registers "ExponentPushToken[...]" tokens through POST /api/devices
@@ -33,6 +34,9 @@ const NOTIFICATION_TYPES = Object.freeze({
         ITEMS_ADDED: "items_added",
         LIST_COMPLETED: "list_completed",
         ITEM_NOT_FOUND: "item_not_found",
+	// US 19, US 20
+	ITEM_REMOVED: "item_removed",
+	ITEM_MODIFIED: "item_modified",
 });
 
 // US 21: a replacement is created a moment after the item it replaces is marked "replaced". Within
@@ -358,34 +362,52 @@ function notifyItemsAdded(groupId, actorId, now = new Date()) {
 
 
 /**
- * US 21: the list is complete when it has at least one found item and every item is either found
- * or replaced (a replaced item is resolved; its replacement is an item of its own and has to be
- * found too). Pending, not-found and old status-less items keep it open, and so does an empty list.
+ * US 21: the list is complete when every item has been marked: found, not found, or replaced (a
+ * replaced item is resolved; its replacement is an item of its own and has to be marked too). It
+ * needs at least one found or not-found item, so an empty list, or one holding only replaced items,
+ * is never complete. Pending and old status-less items keep it open. This is the same rule as
+ * Complete list. Returns { complete, notFound }, notFound being how many items were not found.
  */
-async function isListComplete(groupId, now = new Date()) {
+async function listCompletion(groupId, now = new Date()) {
 
+	const open = { complete: false, notFound: 0 };
 	const items = await ListItem.find({ group: groupId }).select("status replacedBy statusUpdatedAt").lean();
 	const ids = new Set(items.map((item) => String(item._id)));
 
-	let found = 0;
+	let marked = 0;
+	let notFound = 0;
 
 	for (const item of items) {
 
-		if (item.status === ITEM_STATUSES.FOUND) {
-			found += 1;
+		if (item.status === ITEM_STATUSES.FOUND || item.status === ITEM_STATUSES.NOT_FOUND) {
+			marked += 1;
+			if (item.status === ITEM_STATUSES.NOT_FOUND) notFound += 1;
 			continue;
 		}
 
-		if (item.status !== ITEM_STATUSES.REPLACED) return false;
+		if (item.status !== ITEM_STATUSES.REPLACED) return open;
 
 		// replaced a moment ago and the replacement has not been saved yet: not resolved
 		const replacementMissing = !item.replacedBy || !ids.has(String(item.replacedBy));
 		const recent = !item.statusUpdatedAt || now.getTime() - new Date(item.statusUpdatedAt).getTime() < REPLACEMENT_GRACE_MS;
 
-		if (replacementMissing && recent) return false;
+		if (replacementMissing && recent) return open;
 	}
 
-	return found > 0;
+	return marked > 0 ? { complete: true, notFound } : open;
+}
+
+
+async function isListComplete(groupId, now = new Date()) {
+	return (await listCompletion(groupId, now)).complete;
+}
+
+
+// "The shopping list is completed." and, when some items were not found, what to do about them
+function completedText(notFound) {
+	if (notFound === 0) return "The shopping list is completed.";
+	const one = notFound === 1;
+	return `The shopping list is completed. ${notFound} item${one ? " was" : "s were"} not found: replace or remove ${one ? "it" : "them"}.`;
 }
 
 
@@ -430,7 +452,9 @@ async function runListCompleted(groupId, now) {
 
 		// a change that reopened the list between the first check and the claim may have cleared the
 		// marker before we set it: look again, and give the claim back if the list is open
-		if (!(await isListComplete(groupId, now))) {
+		const completion = await listCompletion(groupId, now);
+
+		if (!completion.complete) {
 			await Group.updateOne({ _id: groupId, listCompletedNotifiedAt: now }, { $set: { listCompletedNotifiedAt: null } }, { timestamps: false });
 			return { eligible: false, messages: 0, deadTokens: 0 };
 		}
@@ -439,7 +463,7 @@ async function runListCompleted(groupId, now) {
 
 		const result = await notifyGroupMembers(group, null, {
 			title: group.name,
-			body: "The shopping list is completed.",
+			body: completedText(completion.notFound),
 			roles: ADMIN_ROLES,
 			data: (member) => ({
 				type: NOTIFICATION_TYPES.LIST_COMPLETED,
@@ -447,6 +471,7 @@ async function runListCompleted(groupId, now) {
 				groupName: group.name,
 				myRole: member.role,
 				memberCount,
+				notFoundCount: completion.notFound,
 			}),
 		});
 
@@ -466,8 +491,9 @@ async function runListCompleted(groupId, now) {
 
 
 /**
- * US 21: call this after an item has been marked found. If that completed the list, the group's
- * creator and admins (the person who marked it included) are told once. Never rejects, so the
+ * US 21: call this after an item has been marked found or not found. If that completed the list,
+ * the group's creator and admins (the person who marked it included) are told once; the message
+ * says how many items were not found. Never rejects, so the
  * caller can start it without waiting. `now` is only for tests.
  */
 function notifyListCompleted(groupId, now = new Date()) {
@@ -510,10 +536,87 @@ function notifyItemNotFound(groupId, itemId, itemName, replacementText = null) {
         return track(runItemNotFound(groupId, itemId, itemName, replacementText));
 }
 
+// ---------------------------------------------------------------- US 19, US 20
+
+// the name the list shows for an item: its catalog name, or the name of a custom request
+function itemNameOf(item) {
+	return (item.catalogItemId && getCatalogItem(item.catalogItemId)?.name_en) || item.customName || "An item";
+}
+
+
+// every member except the one who made the change, with what the app needs to open the group
+async function runItemChange(groupId, actorId, type, body, extra) {
+
+	try {
+		const group = await Group.findById(groupId).select("name members").lean();
+
+		if (!group) return { messages: 0, deadTokens: 0 };
+
+		const memberCount = group.members.length;
+
+		return await notifyGroupMembers(group, actorId, {
+			title: group.name,
+			body,
+			data: (member) => ({
+				type,
+				groupId: String(group._id),
+				groupName: group.name,
+				myRole: member.role,
+				memberCount,
+				...extra,
+			}),
+		});
+	}
+	catch (err) {
+		console.error(`Failed to send the ${type} notification:`, err.message);
+		return { messages: 0, deadTokens: 0, failed: true };
+	}
+}
+
+
+/**
+ * US 19: call after an item was removed from the list (`item` is the removed row). Tells the other
+ * members which item it was. Never rejects, so the caller can start it without waiting.
+ */
+function notifyItemRemoved(groupId, actorId, item) {
+	const itemName = itemNameOf(item);
+
+	return track(runItemChange(groupId, actorId, NOTIFICATION_TYPES.ITEM_REMOVED, `${itemName} was removed from the list.`, {
+		itemId: String(item._id),
+		itemName,
+	}));
+}
+
+
+/**
+ * US 20: call after an item's quantity or unit changed. `previous` is { quantity, unit } before the
+ * change; nothing is sent when neither changed. Never rejects.
+ */
+function notifyItemModified(groupId, actorId, item, previous) {
+	if (previous && Number(previous.quantity) === Number(item.quantity) && previous.unit === item.unit) {
+		return track(Promise.resolve({ messages: 0, deadTokens: 0, unchanged: true }));
+	}
+
+	const itemName = itemNameOf(item);
+	const from = previous ? `${previous.quantity} ${previous.unit}` : null;
+	const to = `${item.quantity} ${item.unit}`;
+
+	return track(runItemChange(groupId, actorId, NOTIFICATION_TYPES.ITEM_MODIFIED,
+		from ? `${itemName} was changed from ${from} to ${to}.` : `${itemName} was changed to ${to}.`, {
+			itemId: String(item._id),
+			itemName,
+			quantity: item.quantity,
+			unit: item.unit,
+		}));
+}
+
+
 module.exports = {
 	notifyItemsAdded,
 	notifyListCompleted,
 	notifyItemNotFound,
+	notifyItemRemoved,
+	notifyItemModified,
 	resetListCompleted,
 	isListComplete,
 	notifyGroupMembers,

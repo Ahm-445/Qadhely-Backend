@@ -7,7 +7,7 @@ const { quantityError } = require("../controllers/listItemController");
 const { sendTelegramMessage } = require("../services/telegramService");
 const { orderItems } = require("../services/telegramItems");
 const { recordAddition } = require("../services/itemHistory");
-const { notifyItemsAdded } = require("../services/pushNotifications");
+const { notifyItemsAdded, notifyItemModified, notifyItemRemoved } = require("../services/pushNotifications");
 
 // US 28 — remove an item, and US 29 — modify an item's quantity and unit, from Telegram.
 // The admin sends /remove or /modify, picks an item by its number, and (US 29) sends the new
@@ -142,8 +142,11 @@ async function pickItem(chatId, user, text) {
 
     if (user.telegramAction === "remove") {
         // the group is part of the filter, as in DELETE /api/groups/:groupId/items/:itemId (US 13)
-        await ListItem.findOneAndDelete({ _id: item._id, group: user.selectedGroupId });
+        const removed = await ListItem.findOneAndDelete({ _id: item._id, group: user.selectedGroupId });
         await resetFlow(user);
+
+        // US 19: the same notification as removing in the app
+        if (removed) notifyItemRemoved(user.selectedGroupId, user._id, removed);
 
         return sendUpdatedList(chatId, user.selectedGroupId, `Removed ${itemName(item)}.`);
     }
@@ -178,10 +181,15 @@ async function modifyItem(chatId, user, text) {
     }
 
     // save() rather than an update query, so the model's quantity-by-unit validator still runs (as in US 14)
+    const previous = { quantity: item.quantity, unit: item.unit };
+
     item.quantity = change.quantity;
     item.unit = change.unit;
     await item.save();
     await resetFlow(user);
+
+    // US 20: the same notification as modifying in the app
+    notifyItemModified(user.selectedGroupId, user._id, item, previous);
 
     return sendUpdatedList(chatId, user.selectedGroupId, `Updated ${itemName(item)} to ${item.quantity} ${item.unit}.`);
 }

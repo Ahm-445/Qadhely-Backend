@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const Group = require("../models/Group");
 const ListItem = require("../models/ListItem");
-const { notifyItemsAdded, resetListCompleted } = require("../services/pushNotifications");
+const { notifyItemsAdded, notifyItemModified, resetListCompleted } = require("../services/pushNotifications");
 const { recordAddition } = require("../services/itemHistory");
 const { UNITS, CATALOG_ITEM_ID_PATTERN, CATALOG_ITEM_ID_MAX } = ListItem;
 const { getCatalogItem } = require("../services/catalog");
@@ -182,9 +182,14 @@ const updateListItem = async (req, res) => {
 		}
 
 		// save() rather than an update query, so the model's quantity-by-unit validator still runs
+		const previous = { quantity: item.quantity, unit: item.unit };
+
 		item.quantity = quantity;
 		item.unit = unit;
 		await item.save();
+
+		// US 20: tell the other members (not awaited, and sent only when something changed)
+		notifyItemModified(group._id, userId, item, previous);
 
 		return res.status(200).json({
 			message: "Item updated",

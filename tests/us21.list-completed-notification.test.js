@@ -179,7 +179,7 @@ describe("US 21 AC-01 — the last item marked found completes the list", () => 
 		await mark(group, b, member, { status: "found" });
 
 		const byToken = Object.fromEntries(completedMessages().map((m) => [m.to, m.data]));
-		const base = { type: "list_completed", groupId: String(group._id), groupName: "Family groceries", memberCount: 5 };
+		const base = { type: "list_completed", groupId: String(group._id), groupName: "Family groceries", memberCount: 5, notFoundCount: 0 };
 
 		expect(byToken[tok(1)]).toEqual({ ...base, myRole: "creator" });
 		expect(byToken[tok(2)]).toEqual({ ...base, myRole: "admin" });
@@ -264,24 +264,58 @@ describe("US 21 — what blocks completion", () => {
 		expect(await marker(group)).toBeNull();
 	});
 
-	test("a not-found item left on the list", async () => {
+	test("a not-found item no longer blocks: the list completes and the admins are asked to resolve it", async () => {
 		const { creator, member, group } = await setup();
 		await makeItem(group, creator, { status: "notFound" });
 		const b = await makeItem(group, creator);
 
 		await mark(group, b, member, { status: "found" });
 
-		expect(completedMessages()).toHaveLength(0);
+		expect(completedTokens()).toEqual(ADMIN_TOKENS);
+		expect(completedMessages()[0].body).toBe("The shopping list is completed. 1 item was not found: replace or remove it.");
+		expect(completedMessages()[0].data.notFoundCount).toBe(1);
 	});
 
-	test("marking an item not found never notifies", async () => {
+	test("marking the last item not found completes the list", async () => {
 		const { creator, member, group } = await setup();
 		await makeItem(group, creator, { status: "found" });
 		const b = await makeItem(group, creator);
 
 		await mark(group, b, member, { status: "notFound" });
 
-		expect(completedMessages()).toHaveLength(0);
+		expect(completedTokens()).toEqual(ADMIN_TOKENS);
+		expect(completedMessages()[0].body).toBe("The shopping list is completed. 1 item was not found: replace or remove it.");
+	});
+
+	test("several items not found: the message counts them", async () => {
+		const { creator, member, group } = await setup();
+		await makeItem(group, creator, { status: "notFound" });
+		await makeItem(group, creator, { status: "found" });
+		const c = await makeItem(group, creator);
+
+		await mark(group, c, member, { status: "notFound" });
+
+		expect(completedMessages()[0].body).toBe("The shopping list is completed. 2 items were not found: replace or remove them.");
+		expect(completedMessages()[0].data.notFoundCount).toBe(2);
+	});
+
+	test("a list where every item was not found is completed too", async () => {
+		const { creator, member, group } = await setup();
+		const a = await makeItem(group, creator);
+
+		await mark(group, a, member, { status: "notFound" });
+
+		expect(completedTokens()).toEqual(ADMIN_TOKENS);
+		expect(completedMessages()[0].body).toBe("The shopping list is completed. 1 item was not found: replace or remove it.");
+	});
+
+	test("with every item found, the message is unchanged", async () => {
+		const { creator, member, group } = await setup();
+		const a = await makeItem(group, creator);
+
+		await mark(group, a, member, { status: "found" });
+
+		expect(completedMessages()[0].body).toBe("The shopping list is completed.");
 	});
 
 	test("an item saved before US 16 (no status) counts as pending", async () => {
@@ -491,14 +525,29 @@ describe("US 21 — the list is reopened and completed again", () => {
 		expect(completedTokens()).toEqual(ADMIN_TOKENS);
 	});
 
-	test("marking a found item not found clears the marker, and completing again notifies again", async () => {
+	test("marking a found item not found announces the list again with the count; finding it again announces it once more", async () => {
 		const { group, a, member } = await completedList();
 
 		await mark(group, a, member, { status: "notFound", replacementText: "something else" });
-		expect(await marker(group)).toBeNull();
+		expect(completedTokens()).toEqual(ADMIN_TOKENS);
+		expect(completedMessages()[0].body).toBe("The shopping list is completed. 1 item was not found: replace or remove it.");
+		expect(await marker(group)).not.toBeNull();
 
+		fetchMock.mockClear();
 		await mark(group, a, member, { status: "found" });
 		expect(completedTokens()).toEqual(ADMIN_TOKENS);
+		expect(completedMessages()[0].body).toBe("The shopping list is completed.");
+	});
+
+	test("marking a not-found item not found again announces nothing more", async () => {
+		const { creator, member, group } = await setup();
+		const a = await makeItem(group, creator);
+
+		await mark(group, a, member, { status: "notFound" });
+		fetchMock.mockClear();
+		await mark(group, a, member, { status: "notFound" });
+
+		expect(completedMessages()).toHaveLength(0);
 	});
 
 	test("adding an item clears the marker, and completing the new item notifies again", async () => {

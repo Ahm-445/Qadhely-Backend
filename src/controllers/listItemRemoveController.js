@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Group = require("../models/Group");
 const ListItem = require("../models/ListItem");
 const { getCatalogItem } = require("../services/catalog");
+const { notifyItemRemoved } = require("../services/pushNotifications");
 
 
 // US 13 — Remove Item from List (SF-42)
@@ -107,6 +108,9 @@ const removeListItem = async (req, res) => {
 
 		// the group is part of the filter, so an id from another group cannot be removed through this one
 		const item = await ListItem.findOneAndDelete({ _id: itemId, group: group._id });
+
+		// US 19: tell the other members which item was removed (not awaited)
+		if (item) notifyItemRemoved(group._id, userId, item);
 
 		if (!item) {
 			return res.status(404).json({ error: "Item not found on this list." });
