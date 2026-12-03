@@ -5,6 +5,7 @@ const {createGroup,getMyGroups,addGroupMember,generateGroupInvite,joinGroupByInv
 const { addListItem, updateListItem } = require("../controllers/listItemController");
 const { getListItems, removeListItem } = require("../controllers/listItemRemoveController");
 const { deleteGroup } = require("../controllers/groupDeleteController");
+const { leaveGroup } = require("../controllers/groupLeaveController");
 const { setItemStatus } = require("../controllers/itemStatusController");
 const { replaceListItem } = require("../controllers/itemReplaceController");
 const { completeList } = require("../controllers/completeListController");
@@ -16,6 +17,8 @@ router.post("/", protect, createGroup);
 router.get("/", protect, getMyGroups);
 // US 08 — the Group Creator deletes the group
 router.delete("/:groupId", protect, deleteGroup);
+// US 09 — a member leaves the group (the creator hands over to an admin, or deletes it as the only admin)
+router.post("/:groupId/leave", protect, leaveGroup);
 // US 06
 router.post("/:groupId/members", protect, addGroupMember);
 router.post("/:groupId/invite", protect, generateGroupInvite);
