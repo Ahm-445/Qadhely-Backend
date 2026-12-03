@@ -15,6 +15,25 @@ const { handleListCommand } = require("./telegramListCommands");
 // US 27: /items and /group
 const { isItemsCommand, isGroupCommand, buildItemsReply } = require("../services/telegramItems");
 
+// /help: every command the bot understands. Keep it in step with BotFather's /setcommands list.
+const HELP_TEXT = [
+    "Qadhely bot commands:",
+    "",
+    "/start - Connect your Qadhely account",
+    "/items - View the shopping list",
+    "/group - Change the selected group",
+    "/add - Add an item to the list",
+    "/modify - Change an item's quantity and unit",
+    "/remove - Remove an item from the list",
+    "/cancel - Stop the current step",
+    "/help - Show this list",
+].join("\n");
+
+// "/help" or "/help@QadhelyBot", nothing else
+function isHelpCommand(text) {
+    return typeof text === "string" && /^\/help(@\w+)?$/i.test(text.trim());
+}
+
 const contactKeyboard = {
     keyboard: [
         [{ text: "Share my phone number", request_contact: true }],
@@ -149,6 +168,12 @@ router.post("/", async (req, res) => {
         const text = message.text?.trim();
 
         if (!chatId || !fromId || message.chat?.type !== "private") {
+            return res.sendStatus(200);
+        }
+
+        // /help works for everyone, linked or not, and does not end a step in progress (/add, /modify...)
+        if (isHelpCommand(text)) {
+            await sendTelegramMessage(chatId, HELP_TEXT);
             return res.sendStatus(200);
         }
 
@@ -305,3 +330,5 @@ router.post("/", async (req, res) => {
 });
 
 module.exports = router;
+module.exports.HELP_TEXT = HELP_TEXT;
+module.exports.isHelpCommand = isHelpCommand;
