@@ -226,10 +226,27 @@ const updateListItem = async (req, res) => {
 
 		// save() rather than an update query, so the model's quantity-by-unit validator still runs
 		const previous = { quantity: item.quantity, unit: item.unit };
+		const changed = quantity !== previous.quantity || unit !== previous.unit;
 
 		item.quantity = quantity;
 		item.unit = unit;
+
+		// US 31 AC-4: a different amount is a different thing to check, so an item a member
+		// had marked goes back to pending and is marked again. A replaced row is history
+		// (US 22) and stays as it is.
+		const marked = item.status === ITEM_STATUSES.FOUND || item.status === ITEM_STATUSES.NOT_FOUND;
+
+		if (changed && marked) {
+			item.status = ITEM_STATUSES.PENDING;
+			item.replacementText = null;
+			item.statusUpdatedBy = null;
+			item.statusUpdatedAt = null;
+		}
+
 		await item.save();
+
+		// US 21: an item that went back to pending reopens the list
+		if (changed && marked) await resetListCompleted(group._id);
 
 		// US 20: tell the other members (not awaited, and sent only when something changed)
 		notifyItemModified(group._id, userId, item, previous);

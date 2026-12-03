@@ -12,6 +12,7 @@ const { replaceListItem } = require("../controllers/itemReplaceController");
 const { completeList } = require("../controllers/completeListController");
 const { getGroupSuggestions } = require("../controllers/suggestionsController");
 const { invitePage } = require("../controllers/groupInvitePageController");
+const { saveList, getSavedLists, getSavedList, reorderSavedList, deleteSavedList } = require("../controllers/savedListController");
 
 
 // US 05 — all group routes need a logged-in user
@@ -47,5 +48,11 @@ router.post("/:groupId/items/:itemId/replace", protect, replaceListItem);
 router.post("/:groupId/complete-list", protect, completeList);
 // US 23 — the items the model expects on the next list, for the AI suggestions tab
 router.get("/:groupId/suggestions", protect, getGroupSuggestions);
+// Saved lists - keep the active list under a name, and put a saved one back on it
+router.post("/:groupId/saved-lists", protect, saveList);
+router.get("/:groupId/saved-lists", protect, getSavedLists);
+router.get("/:groupId/saved-lists/:savedListId", protect, getSavedList);
+router.post("/:groupId/saved-lists/:savedListId/reorder", protect, reorderSavedList);
+router.delete("/:groupId/saved-lists/:savedListId", protect, deleteSavedList);
 
 module.exports = router;

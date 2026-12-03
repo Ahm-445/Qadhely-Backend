@@ -229,3 +229,62 @@ describe("PATCH /api/groups/:groupId/items/:itemId — ids", () => {
 	});
 
 });
+
+// US 31 AC-4: a different amount is a different thing to check, so an item a member had marked goes back
+// to pending and is marked again. Saving the same amount changes nothing about the mark.
+describe("PATCH /api/groups/:groupId/items/:itemId - the mark a member made", () => {
+
+	test("a found item goes back to pending when its amount changes", async () => {
+		const { creator, group } = await setup();
+		const item = await storeItem(group, creator, { status: "found", statusUpdatedBy: creator._id, statusUpdatedAt: new Date() });
+
+		const res = await modifyItem(group._id, item._id, creator, { quantity: 5, unit: "piece" });
+
+		expect(res.status).toBe(200);
+		expect(res.body.item).toMatchObject({ quantity: 5, status: "pending", statusUpdatedBy: null, statusUpdatedAt: null });
+
+		const stored = await ListItem.findById(item._id).lean();
+		expect(stored).toMatchObject({ quantity: 5, status: "pending" });
+	});
+
+	test("a not-found item goes back to pending and loses the suggested replacement", async () => {
+		const { creator, group } = await setup();
+		const item = await storeItem(group, creator, { status: "notFound", replacementText: "Semi skimmed" });
+
+		const res = await modifyItem(group._id, item._id, creator, { quantity: 1, unit: "box" });
+
+		expect(res.status).toBe(200);
+		expect(res.body.item).toMatchObject({ status: "pending", replacementText: null });
+	});
+
+	test("saving the same amount keeps the mark", async () => {
+		const { creator, group } = await setup();
+		const item = await storeItem(group, creator, { status: "found" });
+
+		const res = await modifyItem(group._id, item._id, creator, { quantity: 2, unit: "piece" });
+
+		expect(res.status).toBe(200);
+		expect(res.body.item).toMatchObject({ status: "found" });
+	});
+
+	test("a pending item stays pending", async () => {
+		const { creator, group } = await setup();
+		const item = await storeItem(group, creator);
+
+		const res = await modifyItem(group._id, item._id, creator, { quantity: 7, unit: "kg" });
+
+		expect(res.status).toBe(200);
+		expect(res.body.item).toMatchObject({ status: "pending" });
+	});
+
+	test("a replaced item is history and is left as it is (US 22)", async () => {
+		const { creator, group } = await setup();
+		const item = await storeItem(group, creator, { status: "replaced" });
+
+		const res = await modifyItem(group._id, item._id, creator, { quantity: 6, unit: "piece" });
+
+		expect(res.status).toBe(200);
+		expect(res.body.item).toMatchObject({ status: "replaced" });
+	});
+
+});
