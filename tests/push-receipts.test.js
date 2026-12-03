@@ -113,6 +113,38 @@ describe("reading receipts", () => {
 });
 
 
+describe("PUSH_NOTIFY_SELF, for testing with one phone", () => {
+
+	const sendAsActor = async () => {
+		const actor = await makeUser([tok(1)]);
+		fetchMock.mockResolvedValue(answer([{ status: "ok", id: "t" }]));
+		await notifyGroupMembers({ name: "G", members: [{ user: actor._id, role: "creator" }] }, actor._id, { title: "T", body: "B", data: {} });
+		return fetchMock.mock.calls.filter(([url]) => url === EXPO_PUSH_URL).flatMap(([, options]) => JSON.parse(options.body)).map((m) => m.to);
+	};
+
+	afterEach(() => {
+		delete process.env.PUSH_NOTIFY_SELF;
+		process.env.NODE_ENV = "test";
+	});
+
+	test("off by default: the person who made the change is not notified", async () => {
+		expect(await sendAsActor()).toEqual([]);
+	});
+
+	test("on: the person who made the change is notified too", async () => {
+		process.env.PUSH_NOTIFY_SELF = "true";
+		expect(await sendAsActor()).toEqual([tok(1)]);
+	});
+
+	test("ignored in production", async () => {
+		process.env.PUSH_NOTIFY_SELF = "true";
+		process.env.NODE_ENV = "production";
+		expect(await sendAsActor()).toEqual([]);
+	});
+
+});
+
+
 describe("scheduling the check", () => {
 
 	const send = async (tickets) => {

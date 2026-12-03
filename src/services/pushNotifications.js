@@ -206,8 +206,18 @@ async function sendToExpo(messages) {
 
 
 /**
+ * For testing with a single phone: PUSH_NOTIFY_SELF=true in .env also sends a notification to the
+ * person who made the change (US 18 normally skips them). Ignored when NODE_ENV is production.
+ * Read on every call, so a test can turn it on and off.
+ */
+function notifiesSelfForTesting() {
+	return process.env.PUSH_NOTIFY_SELF === "true" && process.env.NODE_ENV !== "production";
+}
+
+
+/**
  * Sends one push message to every registered device of every member of the group except the
- * person who made the change (actorId).
+ * person who made the change (actorId), unless notifiesSelfForTesting() is on.
  *
  * `data` is what travels with the notification (the app reads it when the notification is
  * tapped). Pass a function to build it per recipient from the member ({ user, role }).
@@ -222,8 +232,10 @@ async function notifyGroupMembers(group, actorId, { title, body, data, roles }) 
 
 	try {
 
+		const includeActor = notifiesSelfForTesting();
+
 		const recipients = (group.members || []).filter((member) =>
-			String(member.user) !== String(actorId) && (!roles || roles.includes(member.role))
+			(includeActor || String(member.user) !== String(actorId)) && (!roles || roles.includes(member.role))
 		);
 
 		if (recipients.length === 0) return { messages: 0, deadTokens: 0 };
