@@ -75,9 +75,18 @@ ROC AUC 0.887 on 5,237 held-out requests (79,520 candidate rows), split by group
 The frequency baseline is deliberately generous: it suggests an item merely for having been bought before.
 The model beats it by 17.7 points of precision at the same k.
 
-Criterion 3 on the ten held-out households (`out/criterion3_households.json`): 39 of the 45 suggested
-items were on the next trip, a pooled precision of 0.867. The test pools the households because a single
-household with eight suggestions drops below 80% on its second miss.
+Criterion 3 on the ten held-out households (`out/criterion3_households.json`, each with at least 5
+completed lists): 41 of the 44 suggested items were on the next trip, a pooled precision of 0.932. The
+test pools the households because a single household with eight suggestions drops below 80% on its
+second miss.
+
+### At least 5 completed lists
+
+A group gets suggestions once it has completed 5 lists (`MIN_TRIPS` in `train.py`, `minTrips` in the
+model file). Average precision by completed lists on the validation data: 74% with 3, 78% with 4, 82%
+with 5 to 6, 85% with 7 to 9, then 85 to 87%. From 5 it passes the 80% that AC-03 asks for; for all
+groups with 5 or more lists it is 85.7%. The model is still trained on every trip with 3 or more earlier
+lists: more examples, and the same weights.
 
 ### A note on the coefficients
 

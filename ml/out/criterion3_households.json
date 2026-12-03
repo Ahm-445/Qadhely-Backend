@@ -6,7 +6,7 @@
       "note": "A group the model never trains on. daysBeforeNow is how long before the moment the next list is started each trip was completed, so a test can place the history relative to now.",
       "trips": [
         {
-          "daysBeforeNow": 29.980696,
+          "daysBeforeNow": 39.353885,
           "items": [
             {
               "catalogItemId": "panda-15920",
@@ -89,7 +89,7 @@
           ]
         },
         {
-          "daysBeforeNow": 23.065558,
+          "daysBeforeNow": 32.438748,
           "items": [
             {
               "catalogItemId": "panda-155510",
@@ -148,7 +148,7 @@
           ]
         },
         {
-          "daysBeforeNow": 13.843877,
+          "daysBeforeNow": 23.217066,
           "items": [
             {
               "catalogItemId": "panda-155510",
@@ -225,7 +225,7 @@
           ]
         },
         {
-          "daysBeforeNow": 10.543455,
+          "daysBeforeNow": 19.916645,
           "items": [
             {
               "catalogItemId": "panda-155510",
@@ -252,21 +252,98 @@
               "status": "found"
             }
           ]
+        },
+        {
+          "daysBeforeNow": 9.420412,
+          "items": [
+            {
+              "catalogItemId": "panda-15920",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-155510",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-10677",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-135965",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-134998",
+              "quantity": 2,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-118617",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-193753",
+              "quantity": 1.8,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-143249",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-42892",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-118615",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-155661",
+              "quantity": 1.4,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1194",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
         }
       ],
       "nextTrip": [
-        "panda-15920",
         "panda-155510",
         "panda-10677",
         "tamimi-135965",
-        "tamimi-134998",
         "tamimi-118617",
         "tamimi-193753",
         "panda-143249",
         "panda-42892",
         "tamimi-118615",
         "panda-155661",
-        "tamimi-1194"
+        "tamimi-16322",
+        "tamimi-16227",
+        "panda-138445"
       ]
     },
     {
@@ -599,7 +676,7 @@
       "note": "A group the model never trains on. daysBeforeNow is how long before the moment the next list is started each trip was completed, so a test can place the history relative to now.",
       "trips": [
         {
-          "daysBeforeNow": 23.628123,
+          "daysBeforeNow": 46.780648,
           "items": [
             {
               "catalogItemId": "tamimi-193753",
@@ -694,7 +771,7 @@
           ]
         },
         {
-          "daysBeforeNow": 18.157347,
+          "daysBeforeNow": 41.309872,
           "items": [
             {
               "catalogItemId": "tamimi-193753",
@@ -723,7 +800,7 @@
           ]
         },
         {
-          "daysBeforeNow": 7.939948,
+          "daysBeforeNow": 31.092473,
           "items": [
             {
               "catalogItemId": "tamimi-193753",
@@ -774,19 +851,167 @@
               "status": "found"
             }
           ]
+        },
+        {
+          "daysBeforeNow": 22.817803,
+          "items": [
+            {
+              "catalogItemId": "tamimi-193753",
+              "quantity": 1.5,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-43283",
+              "quantity": 1.0,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-29137",
+              "quantity": 2.5,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-187029",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-161575",
+              "quantity": 2.9,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-21613",
+              "quantity": 3,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1827",
+              "quantity": 3,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-128359",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-21971",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-194152",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 16.086687,
+          "items": [
+            {
+              "catalogItemId": "tamimi-193753",
+              "quantity": 1.5,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-194698",
+              "quantity": 2.4,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-26767",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-187029",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-157093",
+              "quantity": 2.6,
+              "unit": "kg",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "tamimi-1827",
+              "quantity": 3,
+              "unit": "box",
+              "status": "found"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 8.827087,
+          "items": [
+            {
+              "catalogItemId": "tamimi-193753",
+              "quantity": 1.5,
+              "unit": "kg",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "panda-42096",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-29137",
+              "quantity": 2.5,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-187029",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-45593",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-22574",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
         }
       ],
       "nextTrip": [
         "tamimi-193753",
         "panda-43283",
-        "panda-29137",
+        "tamimi-194698",
+        "panda-26767",
         "tamimi-187029",
         "panda-161575",
         "panda-21613",
         "tamimi-1827",
         "panda-128359",
-        "panda-21971",
-        "tamimi-194152"
+        "panda-44268",
+        "panda-22033"
       ]
     },
     {
@@ -1116,7 +1341,7 @@
       "note": "A group the model never trains on. daysBeforeNow is how long before the moment the next list is started each trip was completed, so a test can place the history relative to now.",
       "trips": [
         {
-          "daysBeforeNow": 17.686179,
+          "daysBeforeNow": 33.187506,
           "items": [
             {
               "catalogItemId": "panda-126559",
@@ -1193,7 +1418,7 @@
           ]
         },
         {
-          "daysBeforeNow": 10.330894,
+          "daysBeforeNow": 25.832221,
           "items": [
             {
               "catalogItemId": "panda-126559",
@@ -1252,7 +1477,7 @@
           ]
         },
         {
-          "daysBeforeNow": 7.219834,
+          "daysBeforeNow": 22.721161,
           "items": [
             {
               "catalogItemId": "panda-126559",
@@ -1285,6 +1510,165 @@
               "status": "found"
             }
           ]
+        },
+        {
+          "daysBeforeNow": 15.336743,
+          "items": [
+            {
+              "catalogItemId": "panda-126559",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "tamimi-180053",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-21672",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-14197",
+              "quantity": 1,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-42053",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1110196",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-15521",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-194250",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-43199",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 10.095123,
+          "items": [
+            {
+              "catalogItemId": "panda-126559",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-180053",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-14197",
+              "quantity": 1,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-42053",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "tamimi-15521",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-194250",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "tamimi-1116072",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-43199",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-22785",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 5.460899,
+          "items": [
+            {
+              "catalogItemId": "panda-126559",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-21672",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "tamimi-15521",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-194250",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-17999",
+              "quantity": 3,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-43199",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
         }
       ],
       "nextTrip": [
@@ -1296,7 +1680,9 @@
         "tamimi-1110196",
         "tamimi-15521",
         "tamimi-194250",
-        "panda-43199"
+        "tamimi-1116072",
+        "panda-43199",
+        "tamimi-143561"
       ]
     },
     {
@@ -1761,7 +2147,7 @@
       "note": "A group the model never trains on. daysBeforeNow is how long before the moment the next list is started each trip was completed, so a test can place the history relative to now.",
       "trips": [
         {
-          "daysBeforeNow": 25.618051,
+          "daysBeforeNow": 38.596266,
           "items": [
             {
               "catalogItemId": "tamimi-144980",
@@ -1826,7 +2212,7 @@
           ]
         },
         {
-          "daysBeforeNow": 18.751948,
+          "daysBeforeNow": 31.730164,
           "items": [
             {
               "catalogItemId": "tamimi-1109264",
@@ -1867,7 +2253,7 @@
           ]
         },
         {
-          "daysBeforeNow": 9.976378,
+          "daysBeforeNow": 22.954593,
           "items": [
             {
               "catalogItemId": "tamimi-1109264",
@@ -1926,7 +2312,7 @@
           ]
         },
         {
-          "daysBeforeNow": 5.360735,
+          "daysBeforeNow": 18.33895,
           "items": [
             {
               "catalogItemId": "tamimi-144980",
@@ -1953,17 +2339,104 @@
               "status": "found"
             }
           ]
+        },
+        {
+          "daysBeforeNow": 13.042799,
+          "items": [
+            {
+              "catalogItemId": "tamimi-144980",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1109264",
+              "quantity": 1.0,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-194709",
+              "quantity": 3,
+              "unit": "box",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "panda-21907",
+              "quantity": 2,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-156275",
+              "quantity": 0.7,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-148901",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-22720",
+              "quantity": 2,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1109321",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 8.052798,
+          "items": [
+            {
+              "catalogItemId": "tamimi-1109264",
+              "quantity": 1.0,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-42145",
+              "quantity": 3,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-42049",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-148901",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-194152",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
         }
       ],
       "nextTrip": [
         "tamimi-144980",
         "tamimi-1109264",
         "tamimi-194709",
-        "panda-21907",
         "panda-156275",
         "panda-148901",
         "panda-22720",
-        "tamimi-1109321"
+        "tamimi-194152"
       ]
     },
     {
@@ -1971,7 +2444,7 @@
       "note": "A group the model never trains on. daysBeforeNow is how long before the moment the next list is started each trip was completed, so a test can place the history relative to now.",
       "trips": [
         {
-          "daysBeforeNow": 23.200043,
+          "daysBeforeNow": 43.148454,
           "items": [
             {
               "catalogItemId": "tamimi-153613",
@@ -2036,7 +2509,7 @@
           ]
         },
         {
-          "daysBeforeNow": 14.547248,
+          "daysBeforeNow": 34.495659,
           "items": [
             {
               "catalogItemId": "tamimi-153613",
@@ -2089,7 +2562,7 @@
           ]
         },
         {
-          "daysBeforeNow": 9.523084,
+          "daysBeforeNow": 29.471496,
           "items": [
             {
               "catalogItemId": "panda-45613",
@@ -2110,17 +2583,122 @@
               "status": "found"
             }
           ]
+        },
+        {
+          "daysBeforeNow": 19.636606,
+          "items": [
+            {
+              "catalogItemId": "tamimi-153613",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-143561",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-152576",
+              "quantity": 2.0,
+              "unit": "kg",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-45613",
+              "quantity": 2,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1112893",
+              "quantity": 1.6,
+              "unit": "kg",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "panda-157268",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-21877",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-14411",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "notFound"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 13.203365,
+          "items": [
+            {
+              "catalogItemId": "tamimi-153613",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1112893",
+              "quantity": 1.6,
+              "unit": "kg",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "panda-157268",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-14942",
+              "quantity": 3,
+              "unit": "box",
+              "status": "found"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 8.496379,
+          "items": [
+            {
+              "catalogItemId": "tamimi-143561",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "notFound"
+            },
+            {
+              "catalogItemId": "panda-45613",
+              "quantity": 2,
+              "unit": "box",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-21877",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
         }
       ],
       "nextTrip": [
         "tamimi-153613",
         "tamimi-143561",
-        "tamimi-152576",
+        "panda-45712",
         "panda-45613",
         "tamimi-1112893",
         "panda-157268",
         "panda-21877",
-        "panda-14411"
+        "panda-14942"
       ]
     },
     {
@@ -2128,7 +2706,7 @@
       "note": "A group the model never trains on. daysBeforeNow is how long before the moment the next list is started each trip was completed, so a test can place the history relative to now.",
       "trips": [
         {
-          "daysBeforeNow": 21.927937,
+          "daysBeforeNow": 42.033839,
           "items": [
             {
               "catalogItemId": "panda-42131",
@@ -2217,7 +2795,7 @@
           ]
         },
         {
-          "daysBeforeNow": 17.981485,
+          "daysBeforeNow": 38.087386,
           "items": [
             {
               "catalogItemId": "panda-44316",
@@ -2228,7 +2806,7 @@
           ]
         },
         {
-          "daysBeforeNow": 14.051945,
+          "daysBeforeNow": 34.157846,
           "items": [
             {
               "catalogItemId": "panda-42131",
@@ -2263,7 +2841,7 @@
           ]
         },
         {
-          "daysBeforeNow": 9.044298,
+          "daysBeforeNow": 29.1502,
           "items": [
             {
               "catalogItemId": "panda-144287",
@@ -2290,17 +2868,147 @@
               "status": "found"
             }
           ]
+        },
+        {
+          "daysBeforeNow": 19.901735,
+          "items": [
+            {
+              "catalogItemId": "panda-42131",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-18578",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1116163",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-10128",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-179909",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-151465",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-128165",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-156271",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 15.275138,
+          "items": [
+            {
+              "catalogItemId": "panda-144287",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1116163",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-44316",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 13.147053,
+          "items": [
+            {
+              "catalogItemId": "panda-42131",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
+        },
+        {
+          "daysBeforeNow": 7.152395,
+          "items": [
+            {
+              "catalogItemId": "panda-42131",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-18578",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "tamimi-1116163",
+              "quantity": 2,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-10128",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-128165",
+              "quantity": 3,
+              "unit": "piece",
+              "status": "found"
+            },
+            {
+              "catalogItemId": "panda-35514",
+              "quantity": 1,
+              "unit": "piece",
+              "status": "found"
+            }
+          ]
         }
       ],
       "nextTrip": [
         "panda-42131",
+        "panda-144287",
         "tamimi-18578",
         "tamimi-1116163",
-        "panda-10128",
         "tamimi-179909",
         "panda-151465",
         "panda-128165",
-        "panda-156271"
+        "panda-44316",
+        "tamimi-18047",
+        "panda-42059"
       ]
     }
   ]

@@ -34,6 +34,8 @@ FIXTURE_SEED_OFFSET = 8
 FIXTURE_TRIPS = 30
 FIXTURE_MIN_ITEMS = 7
 CRITERION3_HOUSEHOLDS = 10
+# the held-out households need as many completed lists as the server asks for (MIN_TRIPS in train.py)
+FIXTURE_MIN_PAST_TRIPS = 5
 DAY_MS = 86_400_000
 HOUR_MS = 3_600_000
 MINUTE_MS = 60_000
@@ -213,7 +215,7 @@ def main():
 def build_fixture(catalog_ids, seed, group_key):
     """A household the model never trains on: its history and the shop that comes next.
 
-    None when the household never does a big shop after its third trip.
+    None when the household never does a big shop after FIXTURE_MIN_PAST_TRIPS trips.
 
     The next shop is the household's first big one (FIXTURE_MIN_ITEMS or more), because with eight
     suggestions at most a small top-up trip cannot reach 80% precision: three items on the trip
@@ -225,7 +227,7 @@ def build_fixture(catalog_ids, seed, group_key):
 
     next_index = next(
         (index for index, trip in enumerate(fixture_trips)
-         if index >= 3 and len(trip["items"]) >= FIXTURE_MIN_ITEMS),
+         if index >= FIXTURE_MIN_PAST_TRIPS and len(trip["items"]) >= FIXTURE_MIN_ITEMS),
         None,
     )
 

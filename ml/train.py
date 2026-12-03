@@ -39,9 +39,13 @@ SERVER_MODEL = ROOT.parent / "src" / "services" / "suggestions.model.json"
 
 VERSION = 1
 MAX_SUGGESTIONS = 8
-# completed lists a group needs before it gets suggestions; the same as MIN_PAST_TRIPS, so the server
-# only scores groups with as much history as the training examples had (the app tells the user this)
-MIN_TRIPS = 3
+# Completed lists a group needs before it gets suggestions (the app tells the user this). On the
+# validation data, average precision is 74% with 3 lists, 78% with 4 and passes 80% from 5, which is
+# what AC-03 asks for.
+MIN_TRIPS = 5
+
+# Training still learns from every target trip with at least 3 earlier lists: more examples, and the
+# features mean the same thing at 5 lists as at 3. It does not change which groups get suggestions.
 MIN_PAST_TRIPS = 3
 TARGET_PRECISION = 0.85
 THRESHOLDS = [round(0.30 + 0.01 * step, 2) for step in range(66)]
