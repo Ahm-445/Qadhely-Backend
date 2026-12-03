@@ -2,10 +2,36 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
 const { normalizeSaudiPhone } = require("../utils/normalizeSaudiPhone")
+// TEMPORARY dev account: remove this line with the two blocks marked "TEMP dev account"
+const { isDevPhone, isDevCode, findOrCreateDevUser } = require("../dev/devAccount");
 
 
 const AUTHENTICA_URL = "https://api.authentica.sa/api/v2";
 const OTP_METHOD = "sms";
+
+
+// the token the app stores, and the user it belongs to; the dev account signs in through the same one
+function signIn(res, user) {
+	const payload = {
+		id: user._id,
+		handleName: user.handleName,
+		phoneNumber: user.phoneNumber
+	}
+
+	const token = jwt.sign(
+		payload,
+		process.env.JWT_SECRET,
+		{expiresIn: process.env.JWT_EXPIRE || "30d"}
+	);
+
+	return res.status(200).json({
+		message: "login successful",
+		token: token,
+		id: user._id,
+		handleName: user.handleName,
+		phoneNumber: user.phoneNumber
+	});
+}
 
 
 
@@ -37,6 +63,12 @@ const loginSendOTP = async (req, res, next) => {
 			return res.status(400).json({ error: "Enter a valid Saudi mobile number." });
 		}
 	
+		// TEMP dev account: no code is sent, so the app can sign in as a second account for testing
+		if (isDevPhone(phoneNumber)) {
+			await findOrCreateDevUser();
+			return res.status(200).json({ sent: true });
+		}
+
 		// check if number exists
 		const user = await User.findOne({phoneNumber}); // find user
 	
@@ -78,6 +110,10 @@ const loginRecieveOTP = async (req, res) => {
 			return res.status(400).json({ error: "Enter a valid Saudi mobile number." });
 		}
 
+		// TEMP dev account: the fixed code signs in as the second account, without Authentica
+		if (isDevCode(phoneNumber, OTP)) {
+			return signIn(res, await findOrCreateDevUser());
+		}
 
 		// check if number exists
 		const user = await User.findOne({phoneNumber}); // find user
@@ -93,27 +129,7 @@ const loginRecieveOTP = async (req, res) => {
 			return res.status(401).json({ error: data.message || 'Invalid code' });
 		}
 
-		
-		const payload = {
-			id: user._id,
-			handleName: user.handleName,
-			phoneNumber: user.phoneNumber
-		}
-
-		const token = jwt.sign(
-			payload,
-			process.env.JWT_SECRET,
-			{expiresIn: process.env.JWT_EXPIRE || "30d"}
-		);
-
-
-		res.status(200).json({
-			message: "login successful",
-			token: token,
-			id: user._id,
-			handleName: user.handleName,
-			phoneNumber: user.phoneNumber
-		});
+		return signIn(res, user);
 
 	}
 	catch (err) {

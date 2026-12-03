@@ -3,7 +3,8 @@
 # The Windows version is cold_and_dark.ps1; both do the same steps.
 #
 #   scripts/cold_and_dark.sh                 backend + tunnel + Telegram bot
-#   scripts/cold_and_dark.sh --no-telegram   backend only
+#   scripts/cold_and_dark.sh --no-bot        backend + tunnel, without the bot
+#   scripts/cold_and_dark.sh --backend-only   backend only
 #   scripts/shutdown.sh                      stop what this script started (same as --stop)
 #   scripts/cold_and_dark.sh --log           follow the backend's log
 #
@@ -20,7 +21,8 @@
 
 set -u
 
-NO_TELEGRAM=0
+NO_BOT=0
+BACKEND_ONLY=0
 STOP=0
 FORCE=0
 FOLLOW_LOG=0
@@ -28,12 +30,13 @@ PORT=""
 
 while [ $# -gt 0 ]; do
 	case "$1" in
-		--no-telegram) NO_TELEGRAM=1 ;;
+		--no-bot) NO_BOT=1 ;;
+		--backend-only) BACKEND_ONLY=1 ;;
 		--stop) STOP=1 ;;
 		--force) FORCE=1 ;;
 		--log) FOLLOW_LOG=1 ;;
 		--port) shift; PORT="${1:-}" ;;
-		-h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+		-h|--help) sed -n '2,20p' "$0"; exit 0 ;;
 		*) echo "Unknown option: $1 (see --help)"; exit 2 ;;
 	esac
 	shift
@@ -43,6 +46,9 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SRC="$(cd "$SCRIPT_DIR/../src" && pwd)"
 ENV_FILE="$SRC/.env"
 STARTED=$(date +%s)
+
+# the app is the repo next to this one; a teammate may have cloned the backend alone
+FRONTEND="$(cd "$SCRIPT_DIR/../../Qadhely_Frontend" 2>/dev/null && pwd || true)"
 
 
 # ---------------------------------------------------------------- output
@@ -77,6 +83,38 @@ env_value() {
 	esac
 	printf '%s' "$value"
 }
+
+# Sets KEY=value in an .env file and leaves everything else in it alone. True when the file
+# changed. Not "sed -i": macOS has the BSD sed, which wants "sed -i ''", and Linux the GNU one.
+set_env_value() {
+	local file="$1" key="$2" value="$3" result
+
+	result="$(node -e '
+		const fs = require("fs");
+		const [file, key, value] = process.argv.slice(1);
+		const text = fs.readFileSync(file, "utf8");
+		const line = `${key}=${value}`;
+		const pattern = new RegExp(`^\\s*${key}\\s*=`);
+		let found = false;
+		const lines = text.split(/\r?\n/).map((current) => {
+			if (!pattern.test(current)) return current;
+			found = true;
+			return current === line ? current : line;
+		});
+		if (!found) lines.push(line);
+		const wanted = lines.join("\n");
+		if (wanted === text) {
+			process.stdout.write("same");
+		}
+		else {
+			fs.writeFileSync(file, wanted);
+			process.stdout.write("changed");
+		}
+	' "$1" "$2" "$3")"
+
+	[ "$result" = changed ]
+}
+
 
 [ -f "$ENV_FILE" ] || fail "src/.env was not found." "Copy src/.env.example to src/.env and fill it in."
 
@@ -217,15 +255,19 @@ command -v node >/dev/null || fail "Node.js was not found." "Install it from nod
 command -v npm >/dev/null || fail "npm was not found." "Install Node.js from nodejs.org."
 [ -d "$SRC/node_modules" ] || fail "The packages are not installed." "Run 'npm install' in src first."
 
-if [ "$NO_TELEGRAM" = 0 ]; then
+# the bot's settings, only when the bot runs
+if [ "$BACKEND_ONLY" = 0 ] && [ "$NO_BOT" = 0 ]; then
 	TELEGRAM_BOT_TOKEN="$(env_value TELEGRAM_BOT_TOKEN)"
 	TELEGRAM_WEBHOOK_SECRET="$(env_value TELEGRAM_WEBHOOK_SECRET)"
 
-	[ -n "$TELEGRAM_BOT_TOKEN" ] || fail "TELEGRAM_BOT_TOKEN is missing in src/.env." "Add it, or use --no-telegram to start the backend only."
-	[ -n "$TELEGRAM_WEBHOOK_SECRET" ] || fail "TELEGRAM_WEBHOOK_SECRET is missing in src/.env." "Add it, or use --no-telegram to start the backend only."
+	[ -n "$TELEGRAM_BOT_TOKEN" ] || fail "TELEGRAM_BOT_TOKEN is missing in src/.env." "Add it, or use --no-bot to start without the bot."
+	[ -n "$TELEGRAM_WEBHOOK_SECRET" ] || fail "TELEGRAM_WEBHOOK_SECRET is missing in src/.env." "Add it, or use --no-bot to start without the bot."
 	[[ "$TELEGRAM_BOT_TOKEN" =~ ^[0-9]+:[A-Za-z0-9_-]+$ ]] || fail "TELEGRAM_BOT_TOKEN does not look like a bot token."
 	[[ "$TELEGRAM_WEBHOOK_SECRET" =~ ^[A-Za-z0-9_-]{1,256}$ ]] || fail "TELEGRAM_WEBHOOK_SECRET may only have letters, digits, _ and -."
+fi
 
+# the tunnel, which the bot needs and the invite link's address comes from
+if [ "$BACKEND_ONLY" = 0 ]; then
 	CLOUDFLARED="$(command -v cloudflared || true)"
 	for candidate in /opt/homebrew/bin/cloudflared /usr/local/bin/cloudflared; do
 		[ -z "$CLOUDFLARED" ] && [ -x "$candidate" ] && CLOUDFLARED="$candidate"
@@ -238,11 +280,16 @@ good "Settings and tools"
 
 # ---------------------------------------------------------------- 1. backend
 
-step "Backend on port $PORT"
+# Starts the backend, or starts it again after the address it reads has changed: the running
+# process read src/.env when it started, and nodemon does not watch .env, so it has to be restarted.
+start_backend() {
+	step "Backend on port $PORT"
 
-if backend_answers "$LOCAL"; then
-	good "Already running"
-else
+	if [ "${1:-0}" != 1 ] && backend_answers "$LOCAL"; then
+		good "Already running"
+		return 0
+	fi
+
 	stop_recorded backend || true
 
 	lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t >/dev/null 2>&1 && fail "Port $PORT is used by another program." "Close it, then run this again."
@@ -278,9 +325,11 @@ else
 
 	[ "$ready" = 1 ] || fail "The backend did not start." "See why with: scripts/cold_and_dark.sh --log"
 	good "Running, database connected"
-fi
+}
 
-if [ "$NO_TELEGRAM" = 1 ]; then
+start_backend 0
+
+if [ "$BACKEND_ONLY" = 1 ]; then
 	printf '\n%sReady for taxi in %s seconds (backend only): %s%s\n' "$GREEN" "$(elapsed)" "$LOCAL" "$OFF"
 	echo "  Log       scripts/cold_and_dark.sh --log"
 	echo "  Stop      scripts/shutdown.sh"
@@ -327,6 +376,42 @@ else
 
 	[ -n "$URL" ] || fail "The tunnel did not connect." "Check the internet connection. Some networks block it: try a phone hotspot. Log: $TUNNEL_LOG"
 	good "$URL reaches the backend"
+fi
+
+
+# ---------------------------------------------------------------- 2b. the address the app and the shared link use
+
+# US 06: a chat app only turns a real domain into a link that can be tapped, not
+# http://192.168.x.x:3000, and the tunnel's address is a domain that reaches the backend from
+# anywhere. So the app and the shared invite link both use it: the app is told where to call, and the
+# backend is told what to put in the link. One place writes both, because they have to agree.
+step "Address for the app and the invite link"
+
+ADDRESS_CHANGED=0
+set_env_value "$ENV_FILE" INVITE_LINK_DEV "$URL" && ADDRESS_CHANGED=1
+good "INVITE_LINK_DEV is $URL"
+
+if [ -n "$FRONTEND" ]; then
+	if set_env_value "$FRONTEND/.env" EXPO_PUBLIC_API_URL "$URL"; then
+		note "Reload the app: EXPO_PUBLIC_ values are inlined when it is bundled"
+	fi
+	good "EXPO_PUBLIC_API_URL is $URL"
+else
+	note "Qadhely_Frontend was not found: set EXPO_PUBLIC_API_URL=$URL in its .env"
+fi
+
+if [ "$ADDRESS_CHANGED" = 1 ] && backend_answers "$LOCAL"; then
+	# the running backend read the old address when it started, and nodemon does not watch .env
+	start_backend 1
+	good "Backend restarted to use it"
+fi
+
+if [ "$NO_BOT" = 1 ]; then
+	printf '\n%sReady for taxi in %s seconds (without the Telegram bot): %s%s\n' "$GREEN" "$(elapsed)" "$URL" "$OFF"
+	echo "  Backend   $LOCAL"
+	echo "  Tunnel    $URL"
+	echo "  Stop      scripts/shutdown.sh"
+	exit 0
 fi
 
 [ "$(webhook_state "$URL/webhooks/telegram")" = live ] || fail "The Telegram webhook does not refuse requests without the secret." "The backend may be running without the Telegram code."

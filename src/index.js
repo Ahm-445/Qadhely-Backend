@@ -91,8 +91,19 @@ app.get("/", (req, res) => {
 // global error handler
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-	console.log(`Server is running on //${IP_ADDRESS}:${PORT}`);
-	console.log(`Environment: ${process.env.NODE_ENV}`);
-});
+// The database, and the US 12 index that connectDB builds, are ready before the first request is
+// answered. connectDB() used to run beside listen(), so a request in that first instant could reach a
+// server with no connection. It exits the process when it fails, so nothing listens in that case.
+async function start() {
+
+	await connectDB();
+
+	app.listen(PORT, () => {
+		console.log(`Server is running on //${IP_ADDRESS}:${PORT}`);
+		console.log(`Environment: ${process.env.NODE_ENV}`);
+	});
+}
+
+
+start();
 

@@ -2,7 +2,8 @@
 # (Windows PowerShell 5.1 or newer.)
 #
 #   cold_and_dark.cmd                 backend + tunnel + Telegram bot
-#   cold_and_dark.cmd -NoTelegram     backend only
+#   cold_and_dark.cmd -NoBot          backend + tunnel, without the bot
+#   cold_and_dark.cmd -BackendOnly     backend only
 #   "Shutdown.cmd"                    stop what this script started
 #
 # Running it again is safe: whatever still works is kept, the rest is started again. That is also
@@ -15,7 +16,8 @@
 # Keep this file ASCII: Windows PowerShell 5.1 misreads UTF-8 without a BOM.
 
 param(
-	[switch]$NoTelegram,
+	[switch]$NoBot,          # the tunnel and the address, but no Telegram bot
+	[switch]$BackendOnly,    # no tunnel, no address, no bot
 	[switch]$Stop,
 	[switch]$Force,
 	[int]$Port = 0      # 0 = PORT from src\.env, or 3000
@@ -29,6 +31,10 @@ try { [Console]::InputEncoding = New-Object System.Text.ASCIIEncoding } catch { 
 
 $Src = (Resolve-Path (Join-Path $PSScriptRoot "..\src")).Path
 $EnvFile = Join-Path $Src ".env"
+
+# the app is the repo next to this one; a teammate may have cloned the backend alone
+$Frontend = (Join-Path (Split-Path $PSScriptRoot -Parent) "..\Qadhely_Frontend")
+if (Test-Path -LiteralPath $Frontend) { $Frontend = (Resolve-Path -LiteralPath $Frontend).Path } else { $Frontend = $null }
 $Started = Get-Date
 
 
@@ -61,6 +67,31 @@ function Read-EnvFile($path) {
 		}
 	}
 	return $values
+}
+
+# Sets KEY=value in an .env file and leaves everything else in it alone. True when the file
+# changed. Written without a byte order mark: dotenv reads the first key as part of the value
+# otherwise, and nothing says which file it was.
+function Set-EnvValue($path, $key, $value) {
+	$lines = @(Get-Content -LiteralPath $path -Encoding UTF8)
+	$wanted = "$key=$value"
+	$found = $false
+	$changed = $false
+
+	for ($index = 0; $index -lt $lines.Count; $index++) {
+		if ($lines[$index] -match "^\s*$([regex]::Escape($key))\s*=") {
+			$found = $true
+			if ($lines[$index].Trim() -ne $wanted) { $lines[$index] = $wanted; $changed = $true }
+		}
+	}
+
+	if (-not $found) { $lines += $wanted; $changed = $true }
+
+	if ($changed) {
+		[System.IO.File]::WriteAllLines($path, $lines, (New-Object System.Text.UTF8Encoding($false)))
+	}
+
+	return $changed
 }
 
 if (-not (Test-Path -LiteralPath $EnvFile)) { Stop-WithError "src\.env was not found." "Copy src\.env.example to src\.env and fill it in." }
@@ -205,14 +236,18 @@ foreach ($tool in "npm.cmd", "curl.exe") {
 
 if (-not (Test-Path (Join-Path $Src "node_modules"))) { Stop-WithError "The packages are not installed." "Run 'npm install' in src first." }
 
-if (-not $NoTelegram) {
+# the bot's settings, only when the bot runs
+if (-not $BackendOnly -and -not $NoBot) {
 	foreach ($key in "TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET") {
-		if (-not $Settings[$key]) { Stop-WithError "$key is missing in src\.env." "Add it, or use -NoTelegram to start the backend only." }
+		if (-not $Settings[$key]) { Stop-WithError "$key is missing in src\.env." "Add it, or use -NoBot to start without the bot." }
 	}
 
 	if ($Settings.TELEGRAM_BOT_TOKEN -notmatch '^\d+:[A-Za-z0-9_-]+$') { Stop-WithError "TELEGRAM_BOT_TOKEN does not look like a bot token." }
 	if ($Settings.TELEGRAM_WEBHOOK_SECRET -notmatch '^[A-Za-z0-9_-]{1,256}$') { Stop-WithError "TELEGRAM_WEBHOOK_SECRET may only have letters, digits, _ and -." }
+}
 
+# the tunnel, which the bot needs and the invite link's address comes from
+if (-not $BackendOnly) {
 	# not on the PATH of a terminal that was open while it was being installed
 	$Cloudflared = @(
 		(Get-Command cloudflared.exe -ErrorAction SilentlyContinue | ForEach-Object Source),
@@ -228,11 +263,15 @@ Write-Good "Settings and tools"
 
 # ---------------------------------------------------------------- 1. backend
 
-Write-Step "Backend on port $Port"
-
 function Test-PortInUse { return [bool](Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) }
 
-if (Test-Backend $Local) {
+# Starts the backend, or starts it again after the address it reads has changed: the running
+# process read src\.env at start, and nodemon does not watch it, so it has to be restarted.
+function Start-Backend([switch]$Restart) {
+
+Write-Step "Backend on port $Port"
+
+if (-not $Restart -and (Test-Backend $Local)) {
 	Write-Good "Already running"
 }
 else {
@@ -294,7 +333,12 @@ else {
 	Write-Good "Running, database connected"
 }
 
-if ($NoTelegram) {
+}
+
+
+Start-Backend
+
+if ($BackendOnly) {
 	Write-Host ("`nReady for taxi in {0:N0} seconds (backend only): {1}" -f ((Get-Date) - $Started).TotalSeconds, $Local) -ForegroundColor Green
 	exit 0
 }
@@ -349,6 +393,40 @@ else {
 	if (-not $url) { Stop-WithError "The tunnel did not connect." "Check the internet connection. Some networks block it: try a phone hotspot. Log: $log" }
 
 	Write-Good "$url reaches the backend"
+}
+
+
+# ---------------------------------------------------------------- 2b. the address the app and the shared link use
+
+# US 06: a chat app only turns a real domain into a link that can be tapped, not
+# http://192.168.x.x:3000, and the tunnel's address is a domain that reaches the backend from
+# anywhere. So the app and the shared invite link both use it: the app is told where to call, and the
+# backend is told what to put in the link. One place writes both, because they have to agree.
+Write-Step "Address for the app and the invite link"
+
+$addressChanged = Set-EnvValue $EnvFile "INVITE_LINK_DEV" $url
+Write-Good "INVITE_LINK_DEV is $url"
+
+if ($Frontend) {
+	if (Set-EnvValue (Join-Path $Frontend ".env") "EXPO_PUBLIC_API_URL" $url) { Write-Note "Reload the app: EXPO_PUBLIC_ values are inlined when it is bundled" }
+	Write-Good "EXPO_PUBLIC_API_URL is $url"
+}
+else {
+	Write-Note "Qadhely_Frontend was not found: set EXPO_PUBLIC_API_URL=$url in its .env"
+}
+
+if ($addressChanged -and (Test-Backend $Local)) {
+	# the running backend read the old address when it started, and nodemon does not watch .env
+	Start-Backend -Restart
+	Write-Good "Backend restarted to use it"
+}
+
+if ($NoBot) {
+	Write-Host ("`nReady for taxi in {0:N0} seconds (without the Telegram bot): {1}" -f ((Get-Date) - $Started).TotalSeconds, $url) -ForegroundColor Green
+	Write-Host "  Backend   $Local"
+	Write-Host "  Tunnel    $url"
+	Write-Host "  Stop      scripts\Shutdown.cmd"
+	exit 0
 }
 
 if ((Get-WebhookState "$url/webhooks/telegram") -ne "live") {
