@@ -1,6 +1,6 @@
 {
   "modelVersion": 1,
-  "now": "2025-01-25T20:34:51.557Z",
+  "now": "2025-02-19T13:00:54.356Z",
   "fallbackMedianInterval": 10.145268310185186,
   "features": [
     "trip_freq",
@@ -256,240 +256,470 @@
     },
     {
       "group": "g000",
+      "tripId": "g000-t03",
+      "catalogItemId": "tamimi-1107424",
+      "quantity": 2.0,
+      "unit": "kg",
+      "addedAt": "2025-01-25T20:34:51.557Z",
+      "createdAt": "2025-01-25T21:50:51.557Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t03",
+      "catalogItemId": "panda-21879",
+      "quantity": 3.0,
+      "unit": "piece",
+      "addedAt": "2025-01-25T20:36:51.557Z",
+      "createdAt": "2025-01-25T21:50:51.557Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t03",
+      "catalogItemId": "tamimi-140421",
+      "quantity": 1.0,
+      "unit": "piece",
+      "addedAt": "2025-01-25T20:37:51.557Z",
+      "createdAt": "2025-01-25T21:50:51.557Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t04",
+      "catalogItemId": "tamimi-196297",
+      "quantity": 2.8,
+      "unit": "kg",
+      "addedAt": "2025-02-04T08:45:35.652Z",
+      "createdAt": "2025-02-04T09:49:35.652Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t04",
+      "catalogItemId": "tamimi-132718",
+      "quantity": 2.0,
+      "unit": "piece",
+      "addedAt": "2025-02-04T08:46:35.652Z",
+      "createdAt": "2025-02-04T09:49:35.652Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t04",
+      "catalogItemId": "tamimi-1107424",
+      "quantity": 2.0,
+      "unit": "kg",
+      "addedAt": "2025-02-04T08:51:35.652Z",
+      "createdAt": "2025-02-04T09:49:35.652Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t04",
+      "catalogItemId": "panda-157268",
+      "quantity": 1.8,
+      "unit": "kg",
+      "addedAt": "2025-02-04T08:53:35.652Z",
+      "createdAt": "2025-02-04T09:49:35.652Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t04",
+      "catalogItemId": "panda-18358",
+      "quantity": 3.0,
+      "unit": "piece",
+      "addedAt": "2025-02-04T08:55:35.652Z",
+      "createdAt": "2025-02-04T09:49:35.652Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t04",
+      "catalogItemId": "tamimi-1109468",
+      "quantity": 1.0,
+      "unit": "box",
+      "addedAt": "2025-02-04T09:01:35.652Z",
+      "createdAt": "2025-02-04T09:49:35.652Z",
+      "status": "notFound"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t04",
+      "catalogItemId": "panda-42313",
+      "quantity": 1.0,
+      "unit": "piece",
+      "addedAt": "2025-02-04T09:02:35.652Z",
+      "createdAt": "2025-02-04T09:49:35.652Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t04",
+      "catalogItemId": "panda-151465",
+      "quantity": 1.0,
+      "unit": "piece",
+      "addedAt": "2025-02-04T09:03:35.652Z",
+      "createdAt": "2025-02-04T09:49:35.652Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t05",
+      "catalogItemId": "tamimi-1754",
+      "quantity": 2.0,
+      "unit": "piece",
+      "addedAt": "2025-02-08T19:49:34.508Z",
+      "createdAt": "2025-02-08T20:48:34.508Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t05",
+      "catalogItemId": "tamimi-132718",
+      "quantity": 2.0,
+      "unit": "piece",
+      "addedAt": "2025-02-08T19:54:34.508Z",
+      "createdAt": "2025-02-08T20:48:34.508Z",
+      "status": "notFound"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t05",
+      "catalogItemId": "tamimi-1107424",
+      "quantity": 2.0,
+      "unit": "kg",
+      "addedAt": "2025-02-08T19:58:34.508Z",
+      "createdAt": "2025-02-08T20:48:34.508Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t05",
+      "catalogItemId": "panda-42071",
+      "quantity": 2.0,
+      "unit": "piece",
+      "addedAt": "2025-02-08T20:03:34.508Z",
+      "createdAt": "2025-02-08T20:48:34.508Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t05",
+      "catalogItemId": "panda-21879",
+      "quantity": 3.0,
+      "unit": "piece",
+      "addedAt": "2025-02-08T20:08:34.508Z",
+      "createdAt": "2025-02-08T20:48:34.508Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t05",
+      "catalogItemId": "tamimi-140421",
+      "quantity": 1.0,
+      "unit": "piece",
+      "addedAt": "2025-02-08T20:09:34.508Z",
+      "createdAt": "2025-02-08T20:48:34.508Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t05",
+      "catalogItemId": "tamimi-1457",
+      "quantity": 2.0,
+      "unit": "box",
+      "addedAt": "2025-02-08T20:13:34.508Z",
+      "createdAt": "2025-02-08T20:48:34.508Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t05",
+      "catalogItemId": "panda-21672",
+      "quantity": 2.0,
+      "unit": "piece",
+      "addedAt": "2025-02-08T20:18:34.508Z",
+      "createdAt": "2025-02-08T20:48:34.508Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
+      "tripId": "g000-t05",
+      "catalogItemId": "panda-22785",
+      "quantity": 1.0,
+      "unit": "piece",
+      "addedAt": "2025-02-08T20:24:34.508Z",
+      "createdAt": "2025-02-08T20:48:34.508Z",
+      "status": "found"
+    },
+    {
+      "group": "g000",
       "tripId": null,
       "catalogItemId": "tamimi-000000",
       "quantity": 1.0,
       "unit": "piece",
-      "addedAt": "2025-01-23T20:34:51.557Z",
-      "createdAt": "2025-01-23T20:34:51.557Z",
+      "addedAt": "2025-02-17T13:00:54.356Z",
+      "createdAt": "2025-02-17T13:00:54.356Z",
       "status": "pending"
     }
   ],
   "candidates": [
     {
+      "catalogItemId": "panda-151465",
+      "features": {
+        "trip_freq": 0.16666666666666666,
+        "recent_freq": 0.3333333333333333,
+        "log_count": 0.6931471805599453,
+        "days_since_last": 15.13285537037037,
+        "trips_since_last": 1,
+        "median_interval": 10.145268310185186,
+        "due_ratio": 1.491617067946638,
+        "interval_cv": 1.0,
+        "in_last_trip": 0.0
+      },
+      "probability": 0.16432852704048687
+    },
+    {
       "catalogItemId": "panda-157268",
       "features": {
         "trip_freq": 0.3333333333333333,
         "recent_freq": 0.3333333333333333,
-        "log_count": 0.6931471805599453,
-        "days_since_last": 22.254663113425927,
-        "trips_since_last": 2,
-        "median_interval": 10.145268310185186,
-        "due_ratio": 2.1936002511716426,
+        "log_count": 1.0986122886681098,
+        "days_since_last": 15.13285537037037,
+        "trips_since_last": 1,
+        "median_interval": 31.806562361111112,
+        "due_ratio": 0.4757777718497752,
         "interval_cv": 1.0,
         "in_last_trip": 0.0
       },
-      "probability": 0.48291513600849467
+      "probability": 0.49824596219224715
     },
     {
       "catalogItemId": "panda-18358",
       "features": {
-        "trip_freq": 0.6666666666666666,
-        "recent_freq": 0.6666666666666666,
-        "log_count": 1.0986122886681098,
-        "days_since_last": 4.0286460185185184,
-        "trips_since_last": 0,
-        "median_interval": 18.22601709490741,
-        "due_ratio": 0.22103820036711014,
-        "interval_cv": 1.0,
-        "in_last_trip": 1.0
+        "trip_freq": 0.5,
+        "recent_freq": 0.3333333333333333,
+        "log_count": 1.3862943611198906,
+        "days_since_last": 15.13285537037037,
+        "trips_since_last": 1,
+        "median_interval": 15.903281180555556,
+        "due_ratio": 0.9515555436995504,
+        "interval_cv": 0.14605387957246138,
+        "in_last_trip": 0.0
       },
-      "probability": 0.41643658930780714
+      "probability": 0.8521116678285556
     },
     {
       "catalogItemId": "panda-21672",
       "features": {
-        "trip_freq": 0.6666666666666666,
-        "recent_freq": 0.6666666666666666,
-        "log_count": 1.0986122886681098,
-        "days_since_last": 4.0286460185185184,
+        "trip_freq": 0.5,
+        "recent_freq": 0.3333333333333333,
+        "log_count": 1.3862943611198906,
+        "days_since_last": 10.675229722222221,
         "trips_since_last": 0,
-        "median_interval": 18.22601709490741,
-        "due_ratio": 0.22103820036711014,
-        "interval_cv": 1.0,
+        "median_interval": 18.13209400462963,
+        "due_ratio": 0.5887477596077175,
+        "interval_cv": 0.005179936208901032,
         "in_last_trip": 1.0
       },
-      "probability": 0.41643658930780714
+      "probability": 0.40301401990593844
     },
     {
       "catalogItemId": "panda-21879",
       "features": {
-        "trip_freq": 0.3333333333333333,
+        "trip_freq": 0.5,
+        "recent_freq": 0.6666666666666666,
+        "log_count": 1.3862943611198906,
+        "days_since_last": 10.675229722222221,
+        "trips_since_last": 0,
+        "median_interval": 18.13209400462963,
+        "due_ratio": 0.5887477596077175,
+        "interval_cv": 0.23027383850469738,
+        "in_last_trip": 1.0
+      },
+      "probability": 0.27060129526395593
+    },
+    {
+      "catalogItemId": "panda-22785",
+      "features": {
+        "trip_freq": 0.16666666666666666,
         "recent_freq": 0.3333333333333333,
         "log_count": 0.6931471805599453,
-        "days_since_last": 22.254663113425927,
-        "trips_since_last": 2,
+        "days_since_last": 10.675229722222221,
+        "trips_since_last": 0,
         "median_interval": 10.145268310185186,
-        "due_ratio": 2.1936002511716426,
+        "due_ratio": 1.0522372987912985,
         "interval_cv": 1.0,
-        "in_last_trip": 0.0
+        "in_last_trip": 1.0
       },
-      "probability": 0.48291513600849467
+      "probability": 0.021393511601362138
     },
     {
       "catalogItemId": "panda-42071",
       "features": {
-        "trip_freq": 0.6666666666666666,
-        "recent_freq": 0.6666666666666666,
-        "log_count": 1.0986122886681098,
-        "days_since_last": 4.0286460185185184,
+        "trip_freq": 0.5,
+        "recent_freq": 0.3333333333333333,
+        "log_count": 1.3862943611198906,
+        "days_since_last": 10.675229722222221,
         "trips_since_last": 0,
-        "median_interval": 18.22601709490741,
-        "due_ratio": 0.22103820036711014,
-        "interval_cv": 1.0,
+        "median_interval": 18.13209400462963,
+        "due_ratio": 0.5887477596077175,
+        "interval_cv": 0.005179936208901032,
         "in_last_trip": 1.0
       },
-      "probability": 0.41643658930780714
+      "probability": 0.40301401990593844
     },
     {
       "catalogItemId": "panda-42313",
       "features": {
         "trip_freq": 0.3333333333333333,
         "recent_freq": 0.3333333333333333,
-        "log_count": 0.6931471805599453,
-        "days_since_last": 22.254663113425927,
-        "trips_since_last": 2,
-        "median_interval": 10.145268310185186,
-        "due_ratio": 2.1936002511716426,
+        "log_count": 1.0986122886681098,
+        "days_since_last": 15.13285537037037,
+        "trips_since_last": 1,
+        "median_interval": 31.806562361111112,
+        "due_ratio": 0.4757777718497752,
         "interval_cv": 1.0,
         "in_last_trip": 0.0
       },
-      "probability": 0.48291513600849467
+      "probability": 0.49824596219224715
     },
     {
       "catalogItemId": "tamimi-1107424",
       "features": {
         "trip_freq": 1.0,
         "recent_freq": 1.0,
-        "log_count": 1.3862943611198906,
-        "days_since_last": 4.0286460185185184,
+        "log_count": 1.9459101490553132,
+        "days_since_last": 10.675229722222221,
         "trips_since_last": 0,
-        "median_interval": 9.113008547453703,
-        "due_ratio": 0.4420764007342204,
-        "interval_cv": 0.053505777239758676,
+        "median_interval": 8.625409942129629,
+        "due_ratio": 1.2376489690165948,
+        "interval_cv": 0.33948483729744083,
         "in_last_trip": 1.0
       },
-      "probability": 0.91385152198736
+      "probability": 0.9583020092616489
     },
     {
       "catalogItemId": "tamimi-1109468",
       "features": {
         "trip_freq": 0.3333333333333333,
         "recent_freq": 0.3333333333333333,
-        "log_count": 0.6931471805599453,
-        "days_since_last": 22.254663113425927,
-        "trips_since_last": 2,
-        "median_interval": 10.145268310185186,
-        "due_ratio": 2.1936002511716426,
+        "log_count": 1.0986122886681098,
+        "days_since_last": 15.13285537037037,
+        "trips_since_last": 1,
+        "median_interval": 31.806562361111112,
+        "due_ratio": 0.4757777718497752,
         "interval_cv": 1.0,
         "in_last_trip": 0.0
       },
-      "probability": 0.48291513600849467
+      "probability": 0.49824596219224715
     },
     {
       "catalogItemId": "tamimi-11097",
       "features": {
-        "trip_freq": 0.3333333333333333,
-        "recent_freq": 0.3333333333333333,
+        "trip_freq": 0.16666666666666666,
+        "recent_freq": 0.0,
         "log_count": 0.6931471805599453,
-        "days_since_last": 12.654055960648147,
-        "trips_since_last": 1,
+        "days_since_last": 37.3388105787037,
+        "trips_since_last": 4,
         "median_interval": 10.145268310185186,
-        "due_ratio": 1.2472864761934688,
+        "due_ratio": 3.6804162726004965,
         "interval_cv": 1.0,
         "in_last_trip": 0.0
       },
-      "probability": 0.40903855186784177
+      "probability": 0.3217239083856068
     },
     {
       "catalogItemId": "tamimi-12284",
       "features": {
-        "trip_freq": 0.3333333333333333,
-        "recent_freq": 0.3333333333333333,
+        "trip_freq": 0.16666666666666666,
+        "recent_freq": 0.0,
         "log_count": 0.6931471805599453,
-        "days_since_last": 22.254663113425927,
-        "trips_since_last": 2,
+        "days_since_last": 46.939417731481484,
+        "trips_since_last": 5,
         "median_interval": 10.145268310185186,
-        "due_ratio": 2.1936002511716426,
+        "due_ratio": 4.626730047578671,
         "interval_cv": 1.0,
         "in_last_trip": 0.0
       },
-      "probability": 0.48291513600849467
+      "probability": 0.39024431523333775
     },
     {
       "catalogItemId": "tamimi-132718",
       "features": {
         "trip_freq": 0.6666666666666666,
         "recent_freq": 0.6666666666666666,
-        "log_count": 1.0986122886681098,
-        "days_since_last": 4.0286460185185184,
+        "log_count": 1.6094379124341003,
+        "days_since_last": 10.675229722222221,
         "trips_since_last": 0,
-        "median_interval": 18.22601709490741,
-        "due_ratio": 0.22103820036711014,
-        "interval_cv": 1.0,
+        "median_interval": 13.580545266203703,
+        "due_ratio": 0.7860678281297293,
+        "interval_cv": 0.4731226496271647,
         "in_last_trip": 1.0
       },
-      "probability": 0.41643658930780714
+      "probability": 0.6294786671395464
     },
     {
       "catalogItemId": "tamimi-140421",
       "features": {
-        "trip_freq": 0.3333333333333333,
-        "recent_freq": 0.3333333333333333,
-        "log_count": 0.6931471805599453,
-        "days_since_last": 22.254663113425927,
-        "trips_since_last": 2,
-        "median_interval": 10.145268310185186,
-        "due_ratio": 2.1936002511716426,
-        "interval_cv": 1.0,
-        "in_last_trip": 0.0
+        "trip_freq": 0.5,
+        "recent_freq": 0.6666666666666666,
+        "log_count": 1.3862943611198906,
+        "days_since_last": 10.675229722222221,
+        "trips_since_last": 0,
+        "median_interval": 18.13209400462963,
+        "due_ratio": 0.5887477596077175,
+        "interval_cv": 0.23027383850469738,
+        "in_last_trip": 1.0
       },
-      "probability": 0.48291513600849467
+      "probability": 0.27060129526395593
     },
     {
       "catalogItemId": "tamimi-1457",
       "features": {
-        "trip_freq": 0.6666666666666666,
-        "recent_freq": 0.6666666666666666,
-        "log_count": 1.0986122886681098,
-        "days_since_last": 4.0286460185185184,
+        "trip_freq": 0.5,
+        "recent_freq": 0.3333333333333333,
+        "log_count": 1.3862943611198906,
+        "days_since_last": 10.675229722222221,
         "trips_since_last": 0,
-        "median_interval": 18.22601709490741,
-        "due_ratio": 0.22103820036711014,
-        "interval_cv": 1.0,
+        "median_interval": 18.13209400462963,
+        "due_ratio": 0.5887477596077175,
+        "interval_cv": 0.005179936208901032,
         "in_last_trip": 1.0
       },
-      "probability": 0.41643658930780714
+      "probability": 0.40301401990593844
     },
     {
       "catalogItemId": "tamimi-1754",
       "features": {
-        "trip_freq": 0.6666666666666666,
-        "recent_freq": 0.6666666666666666,
-        "log_count": 1.0986122886681098,
-        "days_since_last": 4.0286460185185184,
+        "trip_freq": 0.5,
+        "recent_freq": 0.3333333333333333,
+        "log_count": 1.3862943611198906,
+        "days_since_last": 10.675229722222221,
         "trips_since_last": 0,
-        "median_interval": 18.22601709490741,
-        "due_ratio": 0.22103820036711014,
-        "interval_cv": 1.0,
+        "median_interval": 18.13209400462963,
+        "due_ratio": 0.5887477596077175,
+        "interval_cv": 0.005179936208901032,
         "in_last_trip": 1.0
       },
-      "probability": 0.41643658930780714
+      "probability": 0.40301401990593844
     },
     {
       "catalogItemId": "tamimi-196297",
       "features": {
-        "trip_freq": 0.6666666666666666,
-        "recent_freq": 0.6666666666666666,
-        "log_count": 1.0986122886681098,
-        "days_since_last": 4.0286460185185184,
-        "trips_since_last": 0,
-        "median_interval": 18.22601709490741,
-        "due_ratio": 0.22103820036711014,
-        "interval_cv": 1.0,
-        "in_last_trip": 1.0
+        "trip_freq": 0.5,
+        "recent_freq": 0.3333333333333333,
+        "log_count": 1.3862943611198906,
+        "days_since_last": 15.13285537037037,
+        "trips_since_last": 1,
+        "median_interval": 15.903281180555556,
+        "due_ratio": 0.9515555436995504,
+        "interval_cv": 0.14605387957246138,
+        "in_last_trip": 0.0
       },
-      "probability": 0.41643658930780714
+      "probability": 0.8521116678285556
     }
   ]
 }

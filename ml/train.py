@@ -47,6 +47,11 @@ MIN_TRIPS = 5
 # Training still learns from every target trip with at least 3 earlier lists: more examples, and the
 # features mean the same thing at 5 lists as at 3. It does not change which groups get suggestions.
 MIN_PAST_TRIPS = 3
+
+# The parity fixture keeps this many earlier lists. It has to be more than MIN_PAST_TRIPS: with three,
+# the last-three-trips window, its divisor and the due_ratio clamp all collapse to the same value, so the
+# fixture would pass even if the Node half read every trip instead of the last three.
+PARITY_PAST_TRIPS = 6
 TARGET_PRECISION = 0.85
 THRESHOLDS = [round(0.30 + 0.01 * step, 2) for step in range(66)]
 
@@ -178,13 +183,17 @@ def choose_threshold(requests, prob_lists):
 
 
 def parity_fixture(groups, model, fallback, version):
-    """A small history, a fixed now, and what Python computes for it."""
+    """A small history, a fixed now, and what Python computes for it.
+
+    The history is PARITY_PAST_TRIPS lists, not MIN_PAST_TRIPS: a longer history is what makes the
+    last-three-trips window, its divisor and the due_ratio clamp visible in the fixture.
+    """
     rows = groups["g000"]
     trips = trip_rows(rows)
-    target = trips[3]
+    target = trips[PARITY_PAST_TRIPS]
     now = min(to_ms(row["addedAt"]) for row in target["rows"])
 
-    history = [row for trip in trips[:3] for row in trip["rows"]]
+    history = [row for trip in trips[:PARITY_PAST_TRIPS] for row in trip["rows"]]
     # an addition whose trip never completed: it must not become a candidate
     history.append({
         "group": "g000",
@@ -197,7 +206,7 @@ def parity_fixture(groups, model, fallback, version):
         "status": "pending",
     })
 
-    candidates = candidate_features(trips[:3], now, fallback)
+    candidates = candidate_features(trips[:PARITY_PAST_TRIPS], now, fallback)
     matrix = np.array([[f[name] for name in FEATURE_NAMES] for _, f in candidates], dtype=float)
     probabilities = model.predict_proba(matrix)[:, 1]
 

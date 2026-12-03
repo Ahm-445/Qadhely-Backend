@@ -31,6 +31,13 @@ describe("the model file and the fixture belong together", () => {
 		expect(fixture.features).toEqual(MODEL.features);
 	});
 
+	test("the fixture has candidates, so the comparisons below are not empty", () => {
+		// test.each over an empty list passes without checking anything, which would hide a broken fixture
+		expect(fixture.history.length).toBeGreaterThan(0);
+		expect(fixture.candidates.length).toBeGreaterThan(0);
+		expect(candidates.length).toBeGreaterThan(0);
+	});
+
 	test("the fixture carries the nine features of the plan", () => {
 		expect(MODEL.features).toEqual([
 			"trip_freq",

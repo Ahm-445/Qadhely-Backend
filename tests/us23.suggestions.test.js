@@ -264,6 +264,18 @@ describe("the suggestions respect the current list and the history", () => {
 		expect(res.body.suggestions).toEqual([]);
 	});
 
+	test("a group with exactly the trips the model needs gets suggestions, not NOT_ENOUGH_HISTORY", async () => {
+		const { admin, group } = await makeGroup();
+		await seedHistory(group, admin, fixture.trips.slice(0, MODEL.minTrips));
+
+		const res = await suggestions(group._id, admin);
+
+		expect(res.status).toBe(200);
+		// the boundary is "fewer than minTrips", so exactly minTrips must go through
+		expect(res.body.code).toBeNull();
+		expect(Array.isArray(res.body.suggestions)).toBe(true);
+	});
+
 	test("a group with no history at all gets NOT_ENOUGH_HISTORY, not an error", async () => {
 		const { admin, group } = await makeGroup();
 

@@ -24,6 +24,53 @@ const DAY_MS = 86_400_000;
 const NOT_ENOUGH_HISTORY = "NOT_ENOUGH_HISTORY";
 
 
+// A model whose arrays disagree scores every candidate as NaN, and NaN fails the threshold
+// comparison, so the endpoint would answer an empty list with no error anywhere. A hand-edited or
+// half-written file must stop the server at startup instead of quietly suggesting nothing.
+function validateModel(model) {
+	const arrays = [model.features, model.mean, model.scale, model.coef];
+
+	if (arrays.some((array) => !Array.isArray(array))) {
+		throw new Error("suggestions.model.json: features, mean, scale and coef must be arrays");
+	}
+
+	const [features, mean, scale, coef] = arrays;
+
+	if (features.length === 0 || mean.length !== features.length
+		|| scale.length !== features.length || coef.length !== features.length) {
+		throw new Error(`suggestions.model.json: features has ${features.length} names, so mean, scale and coef must each have ${features.length}`);
+	}
+
+	if ([...mean, ...scale, ...coef, model.intercept].some((value) => !Number.isFinite(value))) {
+		throw new Error("suggestions.model.json: mean, scale, coef and intercept must be finite numbers");
+	}
+
+	// score() divides by scale, so a zero would be Infinity
+	if (scale.some((value) => value === 0)) {
+		throw new Error("suggestions.model.json: no scale may be 0");
+	}
+
+	if (!Number.isFinite(model.threshold) || model.threshold <= 0 || model.threshold >= 1) {
+		throw new Error("suggestions.model.json: threshold must be between 0 and 1");
+	}
+
+	if (!Number.isInteger(model.maxSuggestions) || model.maxSuggestions < 1) {
+		throw new Error("suggestions.model.json: maxSuggestions must be a positive integer");
+	}
+
+	if (!Number.isInteger(model.minTrips) || model.minTrips < 1) {
+		throw new Error("suggestions.model.json: minTrips must be a positive integer");
+	}
+
+	if (!Number.isFinite(model.fallbackMedianInterval) || model.fallbackMedianInterval <= 0) {
+		throw new Error("suggestions.model.json: fallbackMedianInterval must be a positive number");
+	}
+}
+
+
+validateModel(MODEL);
+
+
 // ISO 8601 strings, Date objects and milliseconds all become milliseconds
 function toMs(value) {
 	if (typeof value === "number") return value;
@@ -211,6 +258,13 @@ function usualSizing(tripRowsOfGroup, catalogItemId) {
  * features are measured at; the API leaves it at the current time.
  */
 async function getSuggestions(groupId, { now = Date.now(), model = MODEL } = {}) {
+
+	// the comparisons below are numeric: an ISO string would make every trip look like it is in the
+	// future, and the group would be told it has no history
+	const nowMs = toMs(now);
+
+	if (!Number.isFinite(nowMs)) throw new TypeError("now must be a timestamp");
+
 	const [history, list] = await Promise.all([
 		ItemHistory.find({ group: groupId, tripId: { $ne: null }, catalogItemId: { $ne: null } })
 			.select("tripId catalogItemId quantity unit addedAt createdAt status")
@@ -219,7 +273,7 @@ async function getSuggestions(groupId, { now = Date.now(), model = MODEL } = {})
 	]);
 
 	const trips = tripRows(history);
-	const past = trips.filter((trip) => trip.time < now);
+	const past = trips.filter((trip) => trip.time < nowMs);
 
 	if (past.length < model.minTrips) {
 		return { code: NOT_ENOUGH_HISTORY, modelVersion: model.version, suggestions: [] };
@@ -230,7 +284,7 @@ async function getSuggestions(groupId, { now = Date.now(), model = MODEL } = {})
 
 	// a suggestion the admin cannot add through POST /items would be a dead end, so an item missing from
 	// the catalog is dropped before the top maxSuggestions are taken, and the next best one takes its place
-	const ranked = candidateFeatures(past, now, model.fallbackMedianInterval)
+	const ranked = candidateFeatures(past, nowMs, model.fallbackMedianInterval)
 		.filter((candidate) => !onList.has(candidate.catalogItemId))
 		.map((candidate) => ({
 			...candidate,
@@ -244,7 +298,8 @@ async function getSuggestions(groupId, { now = Date.now(), model = MODEL } = {})
 	const suggestions = [];
 
 	for (const candidate of ranked) {
-		const sizing = usualSizing(trips, candidate.catalogItemId);
+		// the same trips the features were built from: a pinned `now` must not read later rows
+		const sizing = usualSizing(past, candidate.catalogItemId);
 
 		suggestions.push({
 			catalogItemId: candidate.catalogItemId,

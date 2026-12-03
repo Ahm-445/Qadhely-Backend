@@ -24,6 +24,11 @@ import json
 import random
 from pathlib import Path
 
+# the number of completed lists the server asks for before it suggests anything. It lives in train.py unfortunately
+# next to the model it belongs to, and is imported rather than copied: a copy silently drifts the moment it changes.
+# train.py does not import this module, so the two stay acyclic.
+from train import MIN_TRIPS
+
 ROOT = Path(__file__).resolve().parent
 CATALOG_PATH = ROOT.parent / "data" / "catalog.json"
 OUT = ROOT / "out"
@@ -34,8 +39,6 @@ FIXTURE_SEED_OFFSET = 8
 FIXTURE_TRIPS = 30
 FIXTURE_MIN_ITEMS = 7
 CRITERION3_HOUSEHOLDS = 10
-# the held-out households need as many completed lists as the server asks for (MIN_TRIPS in train.py)
-FIXTURE_MIN_PAST_TRIPS = 5
 DAY_MS = 86_400_000
 HOUR_MS = 3_600_000
 MINUTE_MS = 60_000
@@ -75,7 +78,6 @@ def make_profile(rng, catalog_ids):
         "occasional": {item: rng.uniform(0.04, 0.10) for item in occasional},
         "one_offs": {item: sizing_for(rng) for item in one_offs},
     }
-    return profile
     return profile
 
 
@@ -199,6 +201,12 @@ def main():
         )
         if household is not None:
             households.append(household)
+        if attempt > 100:
+            # a seed that stops producing a big shop would spin here for ever
+            raise RuntimeError(
+                f"only {len(households)} of {CRITERION3_HOUSEHOLDS} households did a big shop "
+                f"after {MIN_TRIPS} trips, in {attempt} attempts"
+            )
     (OUT / "criterion3_households.json").write_text(json.dumps({
         "note": (
             "Households the model never trains on, each with its history and the shop that came next. "
@@ -215,7 +223,8 @@ def main():
 def build_fixture(catalog_ids, seed, group_key):
     """A household the model never trains on: its history and the shop that comes next.
 
-    None when the household never does a big shop after FIXTURE_MIN_PAST_TRIPS trips.
+    None when the household never does a big shop after MIN_TRIPS trips: the server would answer
+    NOT_ENOUGH_HISTORY for a household with less history, so its history would test nothing.
 
     The next shop is the household's first big one (FIXTURE_MIN_ITEMS or more), because with eight
     suggestions at most a small top-up trip cannot reach 80% precision: three items on the trip
@@ -227,7 +236,7 @@ def build_fixture(catalog_ids, seed, group_key):
 
     next_index = next(
         (index for index, trip in enumerate(fixture_trips)
-         if index >= FIXTURE_MIN_PAST_TRIPS and len(trip["items"]) >= FIXTURE_MIN_ITEMS),
+         if index >= MIN_TRIPS and len(trip["items"]) >= FIXTURE_MIN_ITEMS),
         None,
     )
 
