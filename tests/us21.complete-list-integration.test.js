@@ -66,6 +66,8 @@ async function setup() {
 
 const CATALOG_A = "tamimi-1196";
 const CATALOG_B = "tamimi-154850";
+// US 12: a replacement is a new live row too, so it must be a product that is not on the list already
+const CATALOG_C = "tamimi-154868";
 
 const makeItem = (group, user, fields = {}) => ListItem.create({
 	group: group._id, catalogItemId: CATALOG_A, quantity: 1, unit: "piece", addedBy: user._id, ...fields,
@@ -81,7 +83,7 @@ const addItem = (group, user) =>
 	request(app).post(`/api/groups/${group._id}/items`).set("Authorization", tokenFor(user)).send({ catalogItemId: CATALOG_B, quantity: 2, unit: "piece" });
 
 const replaceItem = (group, item, user) =>
-	request(app).post(`/api/groups/${group._id}/items/${item._id}/replace`).set("Authorization", tokenFor(user)).send({ catalogItemId: CATALOG_B, quantity: 1, unit: "piece" });
+	request(app).post(`/api/groups/${group._id}/items/${item._id}/replace`).set("Authorization", tokenFor(user)).send({ catalogItemId: CATALOG_C, quantity: 1, unit: "piece" });
 
 const mark = async (group, item, user, body) => {
 	const res = await setStatus(group, item, user, body);

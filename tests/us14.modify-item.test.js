@@ -53,6 +53,8 @@ async function setup() {
 }
 
 const CATALOG_ITEM_ID = "tamimi-137805";
+// US 12: one row per product per list, so a second seeded row takes another product
+const OTHER_CATALOG_ITEM_ID = "tamimi-1267";
 
 
 beforeAll(async () => {
@@ -131,7 +133,7 @@ describe("PATCH /api/groups/:groupId/items/:itemId — AC-02 (the change is save
 	test("only the chosen item changes", async () => {
 		const { creator, group } = await setup();
 		const item = await storeItem(group, creator);
-		const other = await storeItem(group, creator, { quantity: 5 });
+		const other = await storeItem(group, creator, { quantity: 5, catalogItemId: OTHER_CATALOG_ITEM_ID });
 
 		await modifyItem(group._id, item._id, creator, { quantity: 1, unit: "piece" });
 

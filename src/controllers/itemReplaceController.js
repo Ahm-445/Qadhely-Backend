@@ -2,7 +2,12 @@ const mongoose = require("mongoose");
 
 const Group = require("../models/Group");
 const ListItem = require("../models/ListItem");
-const { quantityError, toListItemResponse } = require("./listItemController");
+const {
+	quantityError,
+	toListItemResponse,
+	findOnList,
+	alreadyOnListError,
+} = require("./listItemController");
 const { getCatalogItem } = require("../services/catalog");
 const { recordAddition } = require("../services/itemHistory");
 const { resetListCompleted } = require("../services/pushNotifications");
@@ -77,6 +82,12 @@ const replaceListItem = async (req, res) => {
 			});
 		}
 
+		// US 12: the replacement is a live row too, so it obeys the same one-row-per-product rule.
+		// The item being replaced is left out of the check: replacing it with the same product is not a duplicate.
+		if (await findOnList(group._id, catalogId, old._id)) {
+			return res.status(409).json({ error: alreadyOnListError(catalogId) });
+		}
+
 		const replacementId = new mongoose.Types.ObjectId();
 
 		// claim the old item first, so two admins can't replace it at the same time
@@ -116,6 +127,13 @@ const replaceListItem = async (req, res) => {
 				{ _id: old._id, replacedBy: replacementId },
 				{ $set: { status: ITEM_STATUSES.NOT_FOUND, replacedBy: null, statusUpdatedBy: old.statusUpdatedBy, statusUpdatedAt: old.statusUpdatedAt } }
 			);
+
+			// US 12: the unique index refused the replacement, so a request that arrived at the same
+			// moment stored that product first — the same 409 the check above gives, not a 500
+			if (err.code === 11000) {
+				return res.status(409).json({ error: alreadyOnListError(catalogId) });
+			}
+
 			throw err;
 		}
 

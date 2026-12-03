@@ -3,7 +3,7 @@ const Group = require("../models/Group");
 const ListItem = require("../models/ListItem");
 const { UNITS } = ListItem;
 const { getCatalogItem, searchCatalog } = require("../services/catalog");
-const { quantityError } = require("../controllers/listItemController");
+const { quantityError, findOnList, alreadyOnListError } = require("../controllers/listItemController");
 const { sendTelegramMessage } = require("../services/telegramService");
 const { orderItems } = require("../services/telegramItems");
 const { recordAddition } = require("../services/itemHistory");
@@ -327,13 +327,40 @@ async function addItem(chatId, user, text) {
         return startAddFlow(chatId, user, "That item is no longer in the catalog.");
     }
 
-    const item = await ListItem.create({
-        group: user.selectedGroupId,
-        catalogItemId: product.id,
-        quantity: change.quantity,
-        unit: change.unit,
-        addedBy: user._id,
-    });
+    // US 12: the same one-row-per-product rule as the app, so the bot cannot add the second row either
+    if (await findOnList(user.selectedGroupId, product.id)) {
+        await resetFlow(user);
+
+        return sendTelegramMessage(
+            chatId,
+            `${alreadyOnListError(product.id, "Send /modify to change its quantity.")}\n\nSend /items to see the list.`
+        );
+    }
+
+    let item;
+
+    try {
+        item = await ListItem.create({
+            group: user.selectedGroupId,
+            catalogItemId: product.id,
+            quantity: change.quantity,
+            unit: change.unit,
+            addedBy: user._id,
+        });
+    }
+    catch (err) {
+        // US 12: the unique index refused the row, so a request from the app stored the product first
+        if (err.code === 11000) {
+            await resetFlow(user);
+
+            return sendTelegramMessage(
+                chatId,
+                `${alreadyOnListError(product.id, "Send /modify to change its quantity.")}\n\nSend /items to see the list.`
+            );
+        }
+
+        throw err;
+    }
 
     // the same follow-up as an addition from the app (POST /api/groups/:groupId/items):
     // the item history for the AI suggestions, and the US 18 "items added" notification (not awaited)

@@ -4,7 +4,7 @@ const Group = require("../models/Group");
 const ListItem = require("../models/ListItem");
 const { notifyItemsAdded, notifyItemModified, resetListCompleted } = require("../services/pushNotifications");
 const { recordAddition } = require("../services/itemHistory");
-const { UNITS, CATALOG_ITEM_ID_PATTERN, CATALOG_ITEM_ID_MAX } = ListItem;
+const { UNITS, ITEM_STATUSES, CATALOG_ITEM_ID_PATTERN, CATALOG_ITEM_ID_MAX } = ListItem;
 const { getCatalogItem } = require("../services/catalog");
 
 
@@ -45,6 +45,36 @@ function quantityError(quantity, unit) {
 	}
 
 	return null;
+}
+
+
+// US 12: one list holds one live row per catalog product. The rule is enforced here, on the server,
+// rather than in the app, so a stale search result, a double tap, or a Telegram addition cannot add the
+// second row either — the member edits the row that is already there (US 14) instead.
+//
+// A row with status "replaced" is US 22 history: its product was superseded by the replacement, so it is
+// not a live row and does not block the product from being added again.
+async function findOnList(groupId, catalogItemId, exceptId = null) {
+	const query = {
+		group: groupId,
+		catalogItemId,
+		status: { $ne: ITEM_STATUSES.REPLACED },
+	};
+
+	// the replace flow checks its own row: replacing an item with the same product is not a duplicate
+	if (exceptId) {
+		query._id = { $ne: exceptId };
+	}
+
+	return ListItem.findOne(query).select("_id").lean();
+}
+
+
+// "Milk is already on the list. Edit its quantity instead of adding it again."
+function alreadyOnListError(catalogItemId, advice = "Edit its quantity instead of adding it again.") {
+	const name = getCatalogItem(catalogItemId)?.name_en ?? "This item";
+
+	return `${name} is already on the list. ${advice}`;
 }
 
 
@@ -95,6 +125,11 @@ const addListItem = async (req, res) => {
 			return res.status(400).json({ error: invalid });
 		}
 
+		// US 12: the product is on this list already, so the member edits that row instead
+		if (await findOnList(group._id, catalogId)) {
+			return res.status(409).json({ error: alreadyOnListError(catalogId) });
+		}
+
 		const item = await ListItem.create({
 			group: group._id,
 			catalogItemId: catalogId,
@@ -122,6 +157,14 @@ const addListItem = async (req, res) => {
 	}
 	catch (err) {
 		console.log(err);
+
+		// US 12: the unique index refused the row, so a request that arrived at the same moment
+		// stored the product first — the same 409 the check above gives, not a 500
+		if (err.code === 11000) {
+			const attempted = typeof req.body?.catalogItemId === "string" ? req.body.catalogItemId : "";
+
+			return res.status(409).json({ error: alreadyOnListError(attempted) });
+		}
 
 		if (err.name === "ValidationError") {
 			return res.status(400).json({ error: err.message });
@@ -209,4 +252,12 @@ const updateListItem = async (req, res) => {
 };
 
 
-module.exports = { addListItem, updateListItem, quantityError, toListItemResponse };
+module.exports = {
+	addListItem,
+	updateListItem,
+	quantityError,
+	toListItemResponse,
+	// US 12: shared with the replace flow and the Telegram bot, so every way of adding a row obeys it
+	findOnList,
+	alreadyOnListError,
+};

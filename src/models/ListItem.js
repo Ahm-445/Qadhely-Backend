@@ -146,6 +146,26 @@ listItemSchema.path("quantity").validate(function (value) {
 listItemSchema.index({ group: 1, createdAt: -1 });
 
 
+// US 12: one live row per product per list, guaranteed by the database and not only by the check in
+// the controller. Without this, two requests that arrive together can both pass that check and both be
+// stored; the database refuses the second one with a duplicate-key error, which the controllers turn into
+// the same 409 the check gives.
+//
+// Only live rows are in the index. A row with status "replaced" is US 22 history and must not block the
+// product from being added again, and a custom request has no catalogItemId at all: without $exists every
+// custom row of a group would collide on the same missing id, and only one could ever be stored.
+listItemSchema.index(
+	{ group: 1, catalogItemId: 1 },
+	{
+		unique: true,
+		partialFilterExpression: {
+			catalogItemId: { $exists: true },
+			status: { $in: [ITEM_STATUSES.PENDING, ITEM_STATUSES.FOUND, ITEM_STATUSES.NOT_FOUND] },
+		},
+	}
+);
+
+
 // US 21: a new item is pending, so the group's list is no longer complete and the next time it
 // completes must notify again. The controllers (add, replace) and the complete-list action clear
 // the group's completion marker themselves; this is the safety net for any other way an item is

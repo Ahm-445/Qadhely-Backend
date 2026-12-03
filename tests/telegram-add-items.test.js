@@ -216,6 +216,28 @@ describe("AC-03 — submitting adds the item and sends the updated list", () => 
 		expect(await userState()).toMatchObject({ telegramStep: "idle", telegramAction: null, telegramCatalogItemId: null, telegramSearchResults: [] });
 	});
 
+	test("a product already on the list is refused, and the bot points at /modify", async () => {
+		const { group } = await setup();
+
+		await send("/add milk");
+		await send("1");
+		await send("2 piece");
+
+		// the same product again: US 12 is enforced on the server, so the bot cannot add a second row
+		await send("/add milk");
+		await send("1");
+		await send("1 piece");
+
+		expect(await ListItem.countDocuments({ group: group._id, catalogItemId: MILK[0].id })).toBe(1);
+		expect(await ListItem.countDocuments({ group: group._id })).toBe(2);
+
+		expect(lastReply()).toContain("already on the list");
+		expect(lastReply()).toContain("/modify");
+
+		// the add flow ends either way, so the admin is not left in a step
+		expect(await userState()).toMatchObject({ telegramStep: "idle", telegramAction: null, telegramCatalogItemId: null });
+	});
+
 	test("a decimal quantity by kg is accepted", async () => {
 		const { group } = await setup();
 

@@ -80,6 +80,11 @@ async function setup() {
 
 const validItem = { catalogItemId: "tamimi-137805", quantity: 2, unit: "piece" };
 
+// US 12 holds one row per product, so a test about something else (the throttle below) has to add a
+// different product each time; these are six real ids from data/catalog.json
+const OTHER_ITEM = { catalogItemId: "tamimi-1267", quantity: 1, unit: "piece" };
+const SIX_ITEMS = ["tamimi-137805", "tamimi-1267", "tamimi-1273", "tamimi-154868", "tamimi-194796", "tamimi-1230"];
+
 const addItem = (groupId, user, body = validItem) => {
 	const req = request(app).post(`/api/groups/${groupId}/items`);
 	if (user) req.set("Authorization", tokenFor(user));
@@ -400,7 +405,7 @@ describe("US18 — adding an item over HTTP", () => {
 		await whenNotificationsIdle();
 		fetchMock.mockClear();
 
-		const second = await addItem(group._id, creator);
+		const second = await addItem(group._id, creator, OTHER_ITEM);
 		await whenNotificationsIdle();
 
 		expect(second.status).toBe(201);
@@ -431,7 +436,9 @@ describe("US18 — adding an item over HTTP", () => {
 	test("six simultaneous additions all succeed and notify once", async () => {
 		const { group, creator } = await setup();
 
-		const responses = await Promise.all(Array.from({ length: 6 }, () => addItem(group._id, creator)));
+		// six different products: US 12 holds one row per product, so six additions are six rows
+		const responses = await Promise.all(SIX_ITEMS.map((catalogItemId) =>
+			addItem(group._id, creator, { catalogItemId, quantity: 1, unit: "piece" })));
 		await whenNotificationsIdle();
 
 		expect(responses.map((r) => r.status)).toEqual([201, 201, 201, 201, 201, 201]);

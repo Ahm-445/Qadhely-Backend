@@ -76,8 +76,13 @@ async function setup() {
 const CATALOG_A = "tamimi-1196";
 const CATALOG_B = "tamimi-154850";
 
+// US 12: one row per product per list, so a seeded row takes the next product. These are real catalog
+// ids that no test here names, so a seeded row never collides with CATALOG_A or with CATALOG_B.
+const SEEDED_IDS = ["tamimi-1273", "tamimi-154868", "tamimi-194796", "tamimi-1230", "tamimi-194345", "tamimi-1149"];
+let seeded = 0;
+
 const makeItem = (group, user, fields = {}) => ListItem.create({
-	group: group._id, catalogItemId: CATALOG_A, quantity: 1, unit: "piece", addedBy: user._id, ...fields,
+	group: group._id, catalogItemId: SEEDED_IDS[seeded++ % SEEDED_IDS.length], quantity: 1, unit: "piece", addedBy: user._id, ...fields,
 });
 
 const setStatus = (groupId, itemId, user, body) =>
@@ -132,6 +137,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
 	await Promise.all([User.deleteMany({}), Group.deleteMany({}), ListItem.deleteMany({})]);
+	seeded = 0;
 	fetchMock = jest.fn(acceptAll);
 	global.fetch = fetchMock;
 	jest.spyOn(console, "error").mockImplementation(() => {});

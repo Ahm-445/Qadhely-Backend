@@ -593,8 +593,9 @@ describe("US 27 — what each item shows", () => {
 
 	test("pending and found ignore a leftover replacement text", async () => {
 		const text = await listFor(async (group, me) => {
+			// US 12: one row per product per list, so the second row is another product
 			await addItem(group, me, { status: ITEM_STATUSES.PENDING, replacementText: "should not show" });
-			await addItem(group, me, { status: ITEM_STATUSES.FOUND, replacementText: "nor this" });
+			await addItem(group, me, { catalogItemId: CREAM, status: ITEM_STATUSES.FOUND, replacementText: "nor this" });
 		});
 
 		expect(text).not.toContain("Suggested replacement");
@@ -635,10 +636,11 @@ describe("US 27 — what each item shows", () => {
 
 	test("the header counts items by status", async () => {
 		const text = await listFor(async (group, me) => {
-			await addItem(group, me, { status: ITEM_STATUSES.FOUND });
-			await addItem(group, me, { status: ITEM_STATUSES.FOUND });
-			await addItem(group, me, { status: ITEM_STATUSES.NOT_FOUND });
-			await addItem(group, me, {});
+			// US 12: one row per product per list, so each counted row is another product
+			await addItem(group, me, { catalogItemId: EGGS, status: ITEM_STATUSES.FOUND });
+			await addItem(group, me, { catalogItemId: CREAM, status: ITEM_STATUSES.FOUND });
+			await addItem(group, me, { catalogItemId: "tamimi-1273", status: ITEM_STATUSES.NOT_FOUND });
+			await addItem(group, me, { catalogItemId: "tamimi-154868" });
 		});
 
 		expect(text).toContain("4 items: 1 pending, 2 found, 1 not found, 0 replaced");

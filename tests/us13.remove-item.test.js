@@ -53,6 +53,8 @@ async function setup() {
 }
 
 const CATALOG_ITEM_ID = "tamimi-137805";
+// US 12: one row per product per list, so a second seeded row takes another product
+const OTHER_CATALOG_ITEM_ID = "tamimi-1267";
 
 
 
@@ -126,7 +128,7 @@ describe("DELETE /api/groups/:groupId/items/:itemId — AC-01 (an admin removes 
 
 	test("only the chosen item is removed; the rest of the list stays", async () => {
 		const { creator, group } = await setup();
-		const keep = await storeItem(group, creator, { quantity: 1 });
+		const keep = await storeItem(group, creator, { quantity: 1, catalogItemId: OTHER_CATALOG_ITEM_ID });
 		const remove = await storeItem(group, creator, { quantity: 5 });
 
 		await removeItem(group._id, remove._id, creator);
@@ -258,7 +260,8 @@ describe("GET /api/groups/:groupId/items — the list the app shows", () => {
 
 	test("every member of the group reads the items, newest first", async () => {
 		const { creator, member, group } = await setup();
-		const first = await storeItem(group, creator, { quantity: 1 });
+		// the newest row is the one the assertions below name, so the older row takes another product
+		const first = await storeItem(group, creator, { quantity: 1, catalogItemId: OTHER_CATALOG_ITEM_ID });
 		const second = await storeItem(group, creator, { quantity: 3, createdAt: new Date(Date.now() + 1000) });
 
 		const res = await listItems(group._id, member);
