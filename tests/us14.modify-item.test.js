@@ -230,7 +230,7 @@ describe("PATCH /api/groups/:groupId/items/:itemId — ids", () => {
 
 });
 
-// US 31 AC-4: a different amount is a different thing to check, so an item a member had marked goes back
+// US 24 AC-4: a different amount is a different thing to check, so an item a member had marked goes back
 // to pending and is marked again. Saving the same amount changes nothing about the mark.
 describe("PATCH /api/groups/:groupId/items/:itemId - the mark a member made", () => {
 

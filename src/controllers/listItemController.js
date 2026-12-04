@@ -35,8 +35,9 @@ function quantityError(quantity, unit) {
 		return `Unit must be one of ${Object.values(UNITS).join(", ")}.`;
 	}
 
-	if (typeof quantity !== "number" || !Number.isFinite(quantity) || quantity < 0) {
-		return "Enter a quantity of 0 or more.";
+	// an item with nothing to buy is not an item, so a quantity is above 0
+	if (typeof quantity !== "number" || !Number.isFinite(quantity) || quantity <= 0) {
+		return "Enter a quantity above 0.";
 	}
 
 	// a decimal point is allowed only by weight
@@ -231,7 +232,7 @@ const updateListItem = async (req, res) => {
 		item.quantity = quantity;
 		item.unit = unit;
 
-		// US 31 AC-4: a different amount is a different thing to check, so an item a member
+		// US 24 AC-4: a different amount is a different thing to check, so an item a member
 		// had marked goes back to pending and is marked again. A replaced row is history
 		// (US 22) and stays as it is.
 		const marked = item.status === ITEM_STATUSES.FOUND || item.status === ITEM_STATUSES.NOT_FOUND;

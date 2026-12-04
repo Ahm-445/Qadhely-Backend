@@ -104,7 +104,7 @@ async function buildListItemIndexes() {
 	}
 }
 
-// US 31: a saved list name is unique inside its group. The collection is new, so it cannot hold
+// US 24: a saved list name is unique inside its group. The collection is new, so it cannot hold
 // a name twice; the index is built here too, so the 409 does not wait for a first write.
 async function buildSavedListIndexes() {
 	const SavedList = require("../models/SavedList");
@@ -114,7 +114,7 @@ async function buildSavedListIndexes() {
 	}
 	catch (err) {
 		console.error(
-			"[US 31] could not build the saved-list name index:", err.message, "\n" +
+			"[US 24] could not build the saved-list name index:", err.message, "\n" +
 			"         Until then only the check in the controller applies."
 		);
 	}

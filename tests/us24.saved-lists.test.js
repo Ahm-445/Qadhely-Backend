@@ -1,5 +1,5 @@
 // Saved lists: keep the active list under a name, and put a saved one back on it (Jest + Supertest)
-// Run from src/:  npm test -- us31
+// Run from src/:  npm test -- us24
 // Uses an in-memory MongoDB. Expo's push service is replaced by a mock: nothing real is sent.
 //
 // AC-1 the admin saves the active list under a name the group does not use yet
@@ -428,18 +428,17 @@ describe("AC-2 to AC-4 reordering a saved list", () => {
 		expect(item).toMatchObject({ quantity: 4, status: "pending", replacementText: null, statusUpdatedBy: null });
 	});
 
-	test("an item whose amount did not change keeps the member's own status", async () => {
+	test("a quantity of 0 is refused, so nothing is put back", async () => {
 		const { admin, group } = await setup();
 
 		await makeItem(group, admin, { catalogItemId: CATALOG_MILK, quantity: 2, status: "found" });
 		const saved = (await saveList(group, admin, { name: "Weekly shop" })).body.savedList;
 
-		// nothing is added to the row, so nothing about it changes
 		const res = await reorder(group, admin, saved.id, {
 			items: [{ catalogItemId: CATALOG_MILK, quantity: 0, unit: "piece" }],
 		});
 
-		expect(res.status).toBe(200);
+		expect(res.status).toBe(400);
 
 		const item = await ListItem.findOne({ group: group._id }).lean();
 

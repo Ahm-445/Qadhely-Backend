@@ -125,13 +125,13 @@ describe("POST /api/groups/:groupId/items — AC-01 (an admin stores an item on 
 		expect(await ListItem.countDocuments({ group: group._id })).toBe(1);
 	});
 
-	test("a quantity of 0 is stored", async () => {
+	test("a quantity of 0 is refused: an item with nothing to buy is not an item", async () => {
 		const { creator, group } = await setup();
 
 		const res = await addItem(group._id, creator, { ...validItem, quantity: 0 });
 
-		expect(res.status).toBe(201);
-		expect(res.body.item.quantity).toBe(0);
+		expect(res.status).toBe(400);
+		expect(await ListItem.countDocuments({ group: group._id })).toBe(0);
 	});
 
 	test("a decimal quantity is stored when the unit is kg", async () => {

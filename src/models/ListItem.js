@@ -141,6 +141,11 @@ listItemSchema.path("quantity").validate(function (value) {
 	return this.unit === UNITS.KG || Number.isInteger(value);
 }, "Quantity must be a whole number unless the unit is kg");
 
+// an item with nothing to buy is not an item: a quantity is above 0, whatever the unit
+listItemSchema.path("quantity").validate(function (value) {
+	return value > 0;
+}, "Quantity must be above 0");
+
 
 // the list view reads one group's rows, newest first
 listItemSchema.index({ group: 1, createdAt: -1 });

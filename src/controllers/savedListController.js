@@ -296,7 +296,7 @@ const reorderSavedList = async (req, res) => {
 					continue;
 				}
 
-				// US 31 AC-4: a bigger amount is a different thing to check, so the row goes back to
+				// US 24 AC-4: a bigger amount is a different thing to check, so the row goes back to
 				// pending and is marked again. What came with the mark is cleared with it.
 				const update = { $inc: { quantity: change.quantity } };
 
