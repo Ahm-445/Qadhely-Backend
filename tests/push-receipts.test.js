@@ -131,9 +131,16 @@ describe("PUSH_NOTIFY_SELF, for testing with one phone", () => {
 		expect(await sendAsActor()).toEqual([]);
 	});
 
-	test("on: the person who made the change is notified too", async () => {
+	test("on, in development: the person who made the change is notified too", async () => {
 		process.env.PUSH_NOTIFY_SELF = "true";
+		process.env.NODE_ENV = "development";
 		expect(await sendAsActor()).toEqual([tok(1)]);
+	});
+
+	test("dead when NODE_ENV is unset, so a deploy that forgot it is safe", async () => {
+		process.env.PUSH_NOTIFY_SELF = "true";
+		delete process.env.NODE_ENV;
+		expect(await sendAsActor()).toEqual([]);
 	});
 
 	test("ignored in production", async () => {

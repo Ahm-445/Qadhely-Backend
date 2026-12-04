@@ -211,11 +211,14 @@ async function sendToExpo(messages) {
 
 /**
  * For testing with a single phone: PUSH_NOTIFY_SELF=true in .env also sends a notification to the
- * person who made the change (US 18 normally skips them). Ignored when NODE_ENV is production.
+ * person who made the change (US 18 normally skips them). It is dead unless NODE_ENV is exactly
+ * "development", which is what src/.env sets on a development machine: not "anything but
+ * production", because a deploy that forgot NODE_ENV would then be open to it, and a phone
+ * must never be told about its own action.
  * Read on every call, so a test can turn it on and off.
  */
 function notifiesSelfForTesting() {
-	return process.env.PUSH_NOTIFY_SELF === "true" && process.env.NODE_ENV !== "production";
+	return process.env.PUSH_NOTIFY_SELF === "true" && process.env.NODE_ENV === "development";
 }
 
 

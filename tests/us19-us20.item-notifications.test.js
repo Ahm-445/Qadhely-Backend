@@ -135,6 +135,8 @@ beforeEach(async () => {
 
 afterEach(() => {
 	jest.restoreAllMocks();
+	// put it back, so the US 20 tests below still see the actor skipped
+	process.env.NODE_ENV = "test";
 });
 
 
@@ -199,6 +201,8 @@ describe("US 19 — removing an item from the app", () => {
 	test("PUSH_NOTIFY_SELF also tells the admin who removed it", async () => {
 		const { creator, group, eggs } = await setup();
 		process.env.PUSH_NOTIFY_SELF = "true";
+		// it is dead outside development, so the test says which environment it means
+		process.env.NODE_ENV = "development";
 
 		await remove(group, eggs, creator);
 

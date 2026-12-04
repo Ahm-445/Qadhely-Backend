@@ -55,10 +55,10 @@ For the app, run `npx expo start --dev-client` in the frontend repo. Not
 | `FRONTEND_URL` | the app's origin, for CORS |
 | `INVITE_LINK_DEV` / `INVITE_LINK_PROD` | the address a shared invite link starts with |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | the bot and the secret it must send |
-| `PUSH_NOTIFY_SELF` | testing with one phone: also notify the person who added the items |
+| `PUSH_NOTIFY_SELF` | testing with one phone: also notify the person who added the items (development only) |
 
-`NODE_ENV` picks the pair that matters: `production` reads `INVITE_LINK_PROD` and
-ignores `PUSH_NOTIFY_SELF`. `LOCAL_IP`, `EMULATOR_IP` and `DNS_SERVERS` are for
+`NODE_ENV` picks the pair that matters: `production` reads `INVITE_LINK_PROD`, and
+`PUSH_NOTIFY_SELF` only works under `development`, so it is dead in every deploy. `LOCAL_IP`, `EMULATOR_IP` and `DNS_SERVERS` are for
 development only.
 
 ## The API
