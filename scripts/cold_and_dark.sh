@@ -9,7 +9,8 @@
 #   scripts/cold_and_dark.sh --log           follow the backend's log
 #
 # Running it again is safe: whatever still works is kept, the rest is started again. That is also
-# what to do after changing networks. Expo is not started here: run "npx expo start" in the app.
+# what to do after changing networks. Expo is not started here: run "npx expo start" in the app, with -c
+# when the address changed (the old one stays in Expo's cached bundle otherwise).
 #
 # The backend runs in the background; its log is shown by --log. The bot token and the webhook
 # secret are read from src/.env and are never printed or put on a command line. A bot sends to one
@@ -391,9 +392,13 @@ ADDRESS_CHANGED=0
 set_env_value "$ENV_FILE" INVITE_LINK_DEV "$URL" && ADDRESS_CHANGED=1
 good "INVITE_LINK_DEV is $URL"
 
+APP_ADDRESS_CHANGED=0
 if [ -n "$FRONTEND" ]; then
+	# EXPO_PUBLIC_ values are copied into the bundle, and Expo keeps the bundle in its cache: a reload
+	# or a plain restart can keep the old address, so the cache has to be cleared
 	if set_env_value "$FRONTEND/.env" EXPO_PUBLIC_API_URL "$URL"; then
-		note "Reload the app: EXPO_PUBLIC_ values are inlined when it is bundled"
+		APP_ADDRESS_CHANGED=1
+		note "The app's address changed: restart Expo with  npx expo start -c  (a reload is not enough)"
 	fi
 	good "EXPO_PUBLIC_API_URL is $URL"
 else
@@ -410,6 +415,7 @@ if [ "$NO_BOT" = 1 ]; then
 	printf '\n%sReady for taxi in %s seconds (without the Telegram bot): %s%s\n' "$GREEN" "$(elapsed)" "$URL" "$OFF"
 	echo "  Backend   $LOCAL"
 	echo "  Tunnel    $URL"
+	[ "$APP_ADDRESS_CHANGED" = 1 ] && printf '%s  App       new address: restart Expo with  npx expo start -c%s\n' "$YELLOW" "$OFF"
 	echo "  Stop      scripts/shutdown.sh"
 	exit 0
 fi
@@ -455,6 +461,7 @@ printf '\n%sReady for taxi in %s seconds.%s\n' "$GREEN" "$(elapsed)" "$OFF"
 echo "  Backend   $LOCAL"
 echo "  Tunnel    $URL"
 echo "  Bot       @$BOT  (send /items to check)"
+[ "$APP_ADDRESS_CHANGED" = 1 ] && printf '%s  App       new address: restart Expo with  npx expo start -c%s\n' "$YELLOW" "$OFF"
 echo "  Log       scripts/cold_and_dark.sh --log"
 echo "  Stop      scripts/shutdown.sh"
 exit 0

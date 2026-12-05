@@ -7,7 +7,8 @@
 #   "Shutdown.cmd"                    stop what this script started
 #
 # Running it again is safe: whatever still works is kept, the rest is started again. That is also
-# what to do after changing networks. Expo is not started here: run "npx expo start" in the app.
+# what to do after changing networks. Expo is not started here: run "npx expo start" in the app, with -c
+# when the address changed (the old one stays in Expo's cached bundle otherwise).
 #
 # The bot token and the webhook secret are read from src\.env and are never printed or put on a
 # command line. A bot sends to one backend only, so the script asks before taking over a bot that is
@@ -407,8 +408,14 @@ Write-Step "Address for the app and the invite link"
 $addressChanged = Set-EnvValue $EnvFile "INVITE_LINK_DEV" $url
 Write-Good "INVITE_LINK_DEV is $url"
 
+$appAddressChanged = $false
 if ($Frontend) {
-	if (Set-EnvValue (Join-Path $Frontend ".env") "EXPO_PUBLIC_API_URL" $url) { Write-Note "Reload the app: EXPO_PUBLIC_ values are inlined when it is bundled" }
+	# EXPO_PUBLIC_ values are copied into the bundle, and Expo keeps the bundle in its cache: a reload
+	# or a plain restart can keep the old address, so the cache has to be cleared
+	if (Set-EnvValue (Join-Path $Frontend ".env") "EXPO_PUBLIC_API_URL" $url) {
+		$appAddressChanged = $true
+		Write-Note "The app's address changed: restart Expo with  npx expo start -c  (a reload is not enough)"
+	}
 	Write-Good "EXPO_PUBLIC_API_URL is $url"
 }
 else {
@@ -425,6 +432,7 @@ if ($NoBot) {
 	Write-Host ("`nReady for taxi in {0:N0} seconds (without the Telegram bot): {1}" -f ((Get-Date) - $Started).TotalSeconds, $url) -ForegroundColor Green
 	Write-Host "  Backend   $Local"
 	Write-Host "  Tunnel    $url"
+	if ($appAddressChanged) { Write-Host "  App       new address: restart Expo with  npx expo start -c" -ForegroundColor Yellow }
 	Write-Host "  Stop      scripts\Shutdown.cmd"
 	exit 0
 }
@@ -476,5 +484,6 @@ Write-Host ("`nReady for taxi in {0:N0} seconds." -f ((Get-Date) - $Started).Tot
 Write-Host "  Backend   $Local"
 Write-Host "  Tunnel    $url"
 Write-Host "  Bot       @$bot  (send /items to check)"
+if ($appAddressChanged) { Write-Host "  App       new address: restart Expo with  npx expo start -c" -ForegroundColor Yellow }
 Write-Host "  Stop      scripts\Shutdown.cmd"
 exit 0
