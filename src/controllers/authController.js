@@ -65,7 +65,7 @@ const loginSendOTP = async (req, res, next) => {
 	
 		// TEMP dev account: no code is sent, so the app can sign in as a second account for testing
 		if (isDevPhone(phoneNumber)) {
-			await findOrCreateDevUser();
+			await findOrCreateDevUser(phoneNumber);
 			return res.status(200).json({ sent: true });
 		}
 
@@ -112,7 +112,7 @@ const loginRecieveOTP = async (req, res) => {
 
 		// TEMP dev account: the fixed code signs in as the second account, without Authentica
 		if (isDevCode(phoneNumber, OTP)) {
-			return signIn(res, await findOrCreateDevUser());
+			return signIn(res, await findOrCreateDevUser(phoneNumber));
 		}
 
 		// check if number exists

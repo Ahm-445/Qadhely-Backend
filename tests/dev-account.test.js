@@ -18,7 +18,7 @@ const { MongoMemoryServer } = require("mongodb-memory-server");
 
 const authRoutes = require("../src/routes/authRoutes");
 const User = require("../src/models/User");
-const { PHONE_NUMBER, OTP, HANDLE_NAME } = require("../src/dev/devAccount");
+const { PHONE_NUMBER, OTP, HANDLE_NAME, ACCOUNTS } = require("../src/dev/devAccount");
 
 const app = express();
 app.use(express.json());
@@ -96,6 +96,28 @@ describe("the development account sends no code to Authentica", () => {
 		// the fixed code is one code only: anything else is checked by the provider
 		expect(fetchMock).toHaveBeenCalled();
 		expect(res.status).toBe(401);
+	});
+
+	test("the second account signs in as itself, not as the first", async () => {
+		const fetchMock = stubAuthentica();
+		const second = "+966500000001";
+
+		const first = await verifyOtp({ phoneNumber: PHONE_NUMBER, otp: OTP });
+		const res = await verifyOtp({ phoneNumber: second, otp: OTP });
+
+		expect(res.status).toBe(200);
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(res.body).toMatchObject({ handleName: ACCOUNTS[second], phoneNumber: second });
+		expect(res.body.id).not.toBe(first.body.id);
+	});
+
+	test("a number next to them is not a development account", async () => {
+		const fetchMock = stubAuthentica();
+		await User.create({ handleName: "Someone", phoneNumber: "+966500000002" });
+
+		await sendOtp({ phoneNumber: "+966500000002" });
+
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
 });
