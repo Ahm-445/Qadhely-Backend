@@ -83,7 +83,7 @@ app.get("/testCreateUser", async (req, res, next) => {
 // health check
 app.get("/", (req, res) => {
 	console.log(`${req.method} ${req.url} HTTP/${req.httpVersion}`);
-	res.json({message: "SWE 381 project API is running"});
+	res.json({message: "Qadhely App API is running"});
 });
 
 
