@@ -27,7 +27,7 @@ afterEach(() => {
 
 describe("sendAuthOtp", () => {
 
-	test("requests a WhatsApp OTP (not SMS) and resolves true when Authentica confirms", async () => {
+	test("requests an SMS OTP and resolves true when Authentica confirms", async () => {
 		mockFetch(jsonResponse(true, 200, { success: true }));
 
 		await expect(sendAuthOtp("+966501234567")).resolves.toBe(true);
@@ -36,7 +36,7 @@ describe("sendAuthOtp", () => {
 		expect(url).toBe("https://api.authentica.sa/api/v2/send-otp");
 		expect(options.method).toBe("POST");
 		expect(options.headers["X-Authorization"]).toBe("test-secret-key");
-		expect(JSON.parse(options.body)).toEqual({ method: "whatsapp", phone: "+966501234567" });
+		expect(JSON.parse(options.body)).toEqual({ method: "sms", phone: "+966501234567" });
 	});
 
 	test("resolves false when Authentica responds with an error status", async () => {
